@@ -437,19 +437,106 @@ def test_issue_explorer_and_reports_none_dataset_selection_regression(stage6_env
 def test_login_handles_uninitialized_db_without_raw_sqlite_traceback(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Missing schema/users table on login must show clear ConfigurationError notice rather than crashing."""
+    """Missing schema/users table must show clean ConfigurationError guidance rather than raw SQLite errors."""
+    from core.exceptions import ConfigurationError
+    from scripts.init_db import INITIAL_ACCOUNTS
+
     empty_db = tmp_path / "uninitialized.db"
     empty_db.touch()
     monkeypatch.setenv("DATABRIDGE_DB_PATH", str(empty_db))
+    for _, _, _, _, ev in INITIAL_ACCOUNTS:
+        monkeypatch.delenv(ev, raising=False)
 
+    # Direct service check stays protected against raw OperationalError
+    with pytest.raises(ConfigurationError, match="not initialized"):
+        authenticate_user("admin", "AnyPass123!", db_path=empty_db)
+
+    # UI startup with uninitialized DB and no setup secrets/env vars displays actionable instructions cleanly
     at = AppTest.from_file("app/main.py", default_timeout=20)
     at.run()
-    at.text_input[0].set_value("admin")
-    at.text_input[1].set_value("AnyPass123!")
-    at.button[0].click().run()
-
     assert not at.exception
-    assert any("not initialized" in e.value for e in at.error)
+    assert any("DATABRIDGE_ADMIN_PASSWORD" in e.value for e in at.error)
+
+
+def test_streamlit_cloud_first_boot_auto_init_from_st_secrets_and_repeated_startup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """First boot auto-initializes DB from st.secrets; repeated startups preserve existing accounts & data."""
+    from scripts.init_db import INITIAL_ACCOUNTS
+    from services.dataset_service import ingest_uploaded_bytes
+
+    cloud_db = tmp_path / "cloud_boot.db"
+    cloud_uploads = tmp_path / "cloud_uploads"
+    monkeypatch.setenv("DATABRIDGE_DB_PATH", str(cloud_db))
+    monkeypatch.setenv("DATABRIDGE_UPLOADS_DIR", str(cloud_uploads))
+
+    secret_passwords: dict[str, str] = {}
+    for uname, _, _, _, ev in INITIAL_ACCOUNTS:
+        monkeypatch.delenv(ev, raising=False)
+        secret_passwords[ev] = f"Cloud9!{secrets.token_urlsafe(10)}zQ"
+
+    # 1. First-time startup on completely missing DB file using Streamlit secrets only
+    at1 = AppTest.from_file("app/main.py", default_timeout=25)
+    for ev, val in secret_passwords.items():
+        at1.secrets[ev] = val
+    at1.run()
+    assert not at1.exception
+    assert not at1.error
+    assert cloud_db.exists()
+
+    # Sign in as admin initialized from st.secrets
+    at1.text_input[0].set_value("admin")
+    at1.text_input[1].set_value(secret_passwords["DATABRIDGE_ADMIN_PASSWORD"])
+    at1.button[0].click().run()
+    assert not at1.exception
+    assert not at1.error
+
+    # Capture existing user password hash & seed a record to verify preservation on repeated boot
+    conn = get_connection(cloud_db)
+    try:
+        admin_row = conn.execute("SELECT user_id, password_hash FROM users WHERE username = 'admin'").fetchone()
+        assert admin_row is not None
+        admin_id = int(admin_row["user_id"])
+        original_hash = str(admin_row["password_hash"])
+    finally:
+        conn.close()
+
+    ingest_uploaded_bytes(
+        "cloud_check.csv",
+        b"supplier_id,supplier_name\nSUP-100,Alpine\n",
+        logical_name="Cloud Check",
+        uploaded_by=admin_id,
+        db_path=cloud_db,
+        uploads_dir=cloud_uploads,
+    )
+
+    # 2. Repeated application startup with DIFFERENT secrets and NO env vars must NEVER reset accounts/data
+    at2 = AppTest.from_file("app/main.py", default_timeout=25)
+    at2.secrets["DATABRIDGE_ADMIN_PASSWORD"] = "DifferentIgnoredPass999"
+    at2.run()
+    assert not at2.exception
+    assert not at2.error
+
+    conn2 = get_connection(cloud_db)
+    try:
+        row2 = conn2.execute("SELECT password_hash FROM users WHERE username = 'admin'").fetchone()
+        ds_cnt = int(conn2.execute("SELECT COUNT(*) FROM datasets").fetchone()[0])
+        assert str(row2["password_hash"]) == original_hash
+        assert ds_cnt == 1
+    finally:
+        conn2.close()
+
+    # Signing in with the original password succeeds; ignored replacement password fails
+    at2.text_input[0].set_value("admin")
+    at2.text_input[1].set_value("DifferentIgnoredPass999")
+    at2.button[0].click().run()
+    assert any("Invalid username or password" in e.value for e in at2.error)
+
+    at2.text_input[1].set_value(secret_passwords["DATABRIDGE_ADMIN_PASSWORD"])
+    at2.button[0].click().run()
+    assert not at2.exception
+    assert at2.session_state["auth_user"]["username"] == "admin"
+
 
 
 

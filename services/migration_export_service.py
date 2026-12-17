@@ -17,7 +17,6 @@ from typing import Any
 
 import pandas as pd
 
-from core.config import get_db_path
 from core.exceptions import AuthorizationError, NotFoundError, ValidationError
 from core.security import has_permission, sanitize_filename
 from db import repositories as repo

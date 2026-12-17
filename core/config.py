@@ -128,3 +128,28 @@ DEFAULT_MANDATORY_METADATA_FIELDS: tuple[str, ...] = (
     "sensitivity",
     "dataset_status",
 )
+
+__all__ = [
+    "ALLOWED_EXTENSIONS",
+    "BACKUPS_DIR",
+    "BASE_DIR",
+    "DATA_CATEGORIES",
+    "DATA_DIR",
+    "DB_PATH",
+    "DEFAULT_MANDATORY_METADATA_FIELDS",
+    "DEFAULT_SCORING_THRESHOLDS",
+    "DEFAULT_SCORING_WEIGHTS",
+    "LOGS_DIR",
+    "MAX_UPLOAD_SIZE_BYTES",
+    "MAX_UPLOAD_SIZE_MB",
+    "RAW_UPLOADS_DIR",
+    "RENDER_DATA_DIR",
+    "SAMPLE_DATASETS_DIR",
+    "SCHEMA_PATH",
+    "USER_ROLES",
+    "get_backups_dir",
+    "get_db_path",
+    "get_logs_dir",
+    "get_storage_root",
+    "get_uploads_dir",
+]

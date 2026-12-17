@@ -14,7 +14,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from core.config import get_db_path
 from core.exceptions import AuthorizationError, NotFoundError, ValidationError
 from core.logging_setup import get_logger
 from core.security import has_permission

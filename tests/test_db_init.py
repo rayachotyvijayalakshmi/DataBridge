@@ -340,3 +340,40 @@ def test_render_style_env_paths_end_to_end_and_idempotent_reinit(
     init_database()
     active = list_active_datasets()
     assert len(active) == 1 and active[0]["logical_name"] == "Render Vendors"
+
+
+def test_core_config_api_backward_compatibility_and_dynamic_ingestion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import core.config as cfg_mod
+    from engines.ingestion import save_uploaded_bytes
+
+    expected_exports = {
+        "DATA_DIR",
+        "DB_PATH",
+        "RAW_UPLOADS_DIR",
+        "LOGS_DIR",
+        "BACKUPS_DIR",
+        "SAMPLE_DATASETS_DIR",
+        "get_storage_root",
+        "get_db_path",
+        "get_uploads_dir",
+        "get_logs_dir",
+        "get_backups_dir",
+    }
+    assert expected_exports <= set(cfg_mod.__all__)
+    for sym in expected_exports:
+        assert hasattr(cfg_mod, sym)
+
+    # Backward-compatible module constants are Path instances
+    assert isinstance(cfg_mod.DATA_DIR, Path)
+    assert isinstance(cfg_mod.DB_PATH, Path)
+    assert isinstance(cfg_mod.RAW_UPLOADS_DIR, Path)
+
+    # Dynamic upload path resolution works even for engines.ingestion after env changes
+    custom_uploads = tmp_path / "dyn_uploads"
+    monkeypatch.setenv("DATABRIDGE_UPLOADS_DIR", str(custom_uploads))
+    saved_path = save_uploaded_bytes("check.csv", b"a,b\n1,2\n")
+    assert saved_path.parent == custom_uploads
+    assert saved_path.exists()
+

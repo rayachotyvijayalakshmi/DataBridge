@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from collections.abc import Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -46,17 +47,37 @@ def _missing_env_instructions(missing_vars: list[str]) -> str:
     """Build clear setup instructions without exposing or suggesting predictable passwords."""
     var_list = ", ".join(missing_vars)
     ps_examples = "\n".join(f'  $env:{var} = "<strong-unique-password>"' for var in missing_vars)
+    toml_examples = "\n".join(f'{var} = "<strong-unique-password>"' for var in missing_vars)
     return (
-        f"Cannot create missing initial RBAC account(s); required environment variable(s) not set: {var_list}.\n"
+        f"Cannot create missing initial RBAC account(s); required secret(s)/environment variable(s) not set: {var_list}.\n"
         f"Password requirements: minimum {MIN_PASSWORD_LENGTH} characters with uppercase, lowercase, and digit(s).\n"
-        "Set the environment variable(s) in your shell before running initialization, for example in PowerShell:\n"
+        "On Streamlit Community Cloud, add these keys in App Settings -> Secrets (TOML):\n"
+        f"{toml_examples}\n"
+        "Or set them as shell environment variables before running CLI initialization (e.g. PowerShell):\n"
         f"{ps_examples}\n"
         "Then re-run: python -m scripts.init_db\n"
         "To rotate passwords for already-created accounts safely, run: python -m scripts.manage_users --rotate-interactive"
     )
 
 
-def init_database(db_path: Path | None = None, schema_path: Path | None = None) -> Path:
+def _resolve_initial_secret(var_name: str, secret_values: Mapping[str, str] | None) -> str | None:
+    """Resolve an initial setup secret from environment variables or Streamlit secrets."""
+    env_val = os.environ.get(var_name)
+    if env_val:
+        return env_val
+    if secret_values:
+        sec_val = secret_values.get(var_name)
+        if sec_val is not None and str(sec_val) != "":
+            return str(sec_val)
+    return None
+
+
+def init_database(
+    db_path: Path | None = None,
+    schema_path: Path | None = None,
+    *,
+    secret_values: Mapping[str, str] | None = None,
+) -> Path:
     """Create database schema and seed config and missing initial RBAC accounts.
 
     Idempotent: if accounts already exist, re-running preserves all existing records
@@ -134,14 +155,18 @@ def init_database(db_path: Path | None = None, schema_path: Path | None = None) 
         accounts_to_create = [acct for acct in INITIAL_ACCOUNTS if acct[0] not in existing_usernames]
 
         if accounts_to_create:
-            missing_vars = [env_var for _, _, _, _, env_var in accounts_to_create if not os.environ.get(env_var)]
+            resolved_secrets = {
+                env_var: _resolve_initial_secret(env_var, secret_values)
+                for _, _, _, _, env_var in accounts_to_create
+            }
+            missing_vars = [env_var for env_var, val in resolved_secrets.items() if not val]
             if missing_vars:
                 raise ConfigurationError(_missing_env_instructions(missing_vars))
 
             # Validate all passwords before inserting any account so creation is atomic
             validated_accounts: list[tuple[str, str, str, str, str]] = []
             for username, full_name, role, department, env_var in accounts_to_create:
-                raw_pw = os.environ[env_var]
+                raw_pw = str(resolved_secrets[env_var])
                 validate_password_strength(raw_pw, account_label=env_var)
                 validated_accounts.append((username, full_name, role, department, hash_password(raw_pw)))
 

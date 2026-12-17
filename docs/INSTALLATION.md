@@ -85,5 +85,21 @@ python -m scripts.manage_users --rotate-interactive
 
 ---
 
-## 6. Containerized Configuration (Unverified on Host Without Docker Engine)
+## 6. Streamlit Community Cloud Deployment Notes (Ephemeral SQLite)
+
+When deploying directly via `streamlit run app/main.py` on **Streamlit Community Cloud**:
+1. Add the four required initial RBAC password keys in **App Settings -> Secrets** (TOML):
+   ```toml
+   DATABRIDGE_ADMIN_PASSWORD   = "<StrongAdminPass1>"
+   DATABRIDGE_STEWARD_PASSWORD = "<StrongStewardPass1>"
+   DATABRIDGE_ANALYST_PASSWORD = "<StrongAnalystPass1>"
+   DATABRIDGE_VIEWER_PASSWORD  = "<StrongViewerPass1>"
+   ```
+2. On first startup, `app/main.py` automatically runs `init_database()` using those Streamlit Secrets if the SQLite schema or `users` table does not exist yet (and skips account creation on subsequent runs so existing accounts are never reset or overwritten).
+
+> **Important Ephemeral Storage Limitation:** Streamlit Community Cloud containers do **not** provide persistent disk storage. Any uploaded files, backups, logs, or SQLite records created during a session on Streamlit Community Cloud are ephemeral and will be wiped when the app container sleeps, restarts, or redeploys. For persistent SQLite storage across restarts, deploy with a mounted persistent disk (for example, Render `/var/data` as documented in [docs/RENDER_DEPLOYMENT.md](file:///d:/DataBridge/docs/RENDER_DEPLOYMENT.md)).
+
+---
+
+## 7. Containerized Configuration (Unverified on Host Without Docker Engine)
 [Dockerfile](file:///d:/DataBridge/Dockerfile) and [docker-compose.yml](file:///d:/DataBridge/docker-compose.yml) define a non-root `python:3.14-slim` container mounting `./data` and `./logs` with `HEALTHCHECK` calling `python -m scripts.healthcheck`. Note: Docker Engine was not installed on the verification host, so container build/startup remains unverified at runtime.

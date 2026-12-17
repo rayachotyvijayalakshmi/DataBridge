@@ -13,7 +13,7 @@ import openpyxl
 import pandas as pd
 import xlrd
 
-from core.config import ALLOWED_EXTENSIONS, MAX_UPLOAD_SIZE_BYTES, RAW_UPLOADS_DIR
+from core.config import ALLOWED_EXTENSIONS, MAX_UPLOAD_SIZE_BYTES, get_uploads_dir
 from core.exceptions import FileValidationError
 from core.logging_setup import get_logger
 from core.security import sanitize_filename
@@ -211,7 +211,7 @@ def save_immutable_upload(
 ) -> Path:
     """Copy a validated file to immutable raw_uploads storage with a UUID prefix."""
     validate_file_input(source_path)
-    target_dir = uploads_dir or RAW_UPLOADS_DIR
+    target_dir = uploads_dir or get_uploads_dir()
     target_dir.mkdir(parents=True, exist_ok=True)
 
     safe_name = sanitize_filename(original_filename or source_path.name)
@@ -243,7 +243,7 @@ def save_uploaded_bytes(
             f"Unsupported file format '{ext or 'none'}'. Allowed formats: {', '.join(ALLOWED_EXTENSIONS)}."
         )
 
-    target_dir = uploads_dir or RAW_UPLOADS_DIR
+    target_dir = uploads_dir or get_uploads_dir()
     target_dir.mkdir(parents=True, exist_ok=True)
     dest_path = target_dir / f"{uuid.uuid4().hex[:12]}_{safe_name}"
     dest_path.write_bytes(raw_bytes)

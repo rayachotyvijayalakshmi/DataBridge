@@ -2,18 +2,27 @@
 
 from __future__ import annotations
 
+import importlib
 import os
+import sqlite3
 import sys
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Callable
 
 import streamlit as st
 
-# Ensure workspace root is importable when launched via `streamlit run app/main.py`
+# Ensure workspace root is ALWAYS first on sys.path (avoids third-party 'core' shadowing)
 _ROOT = Path(__file__).resolve().parent.parent
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
+if str(_ROOT) in sys.path:
+    sys.path.remove(str(_ROOT))
+sys.path.insert(0, str(_ROOT))
+
+import core.config as _core_config  # noqa: E402
+
+if not hasattr(_core_config, "get_db_path"):
+    _core_config = importlib.reload(_core_config)
 
 from app.components.ui_elements import show_notification, status_badge_html
 from app.pages_impl import (
@@ -38,6 +47,9 @@ from core.exceptions import AuthorizationError, ConfigurationError, DataBridgeEr
 from core.logging_setup import get_logger, safe_user_error_message
 from core.security import has_permission
 from core.settings import load_runtime_settings
+from db.connection import transaction
+from db.migrations import apply_migrations
+from scripts.init_db import init_database
 from services.auth_service import authenticate_user, get_user_context, record_logout
 from services.demo_workspace_service import (
     get_demo_db_path,
@@ -98,6 +110,74 @@ def _resolve_active_paths() -> tuple[Path, Path, str]:
     return prod_db, prod_uploads, "production"
 
 
+def _read_streamlit_secrets() -> dict[str, str]:
+    """Safely read secrets from Streamlit's st.secrets without crashing if secrets.toml is absent."""
+    collected: dict[str, str] = {}
+    try:
+        secrets_obj = st.secrets
+        for k in list(secrets_obj.keys()):
+            val = secrets_obj[k]
+            if isinstance(val, (str, int, float, bool)):
+                collected[str(k)] = str(val)
+            elif isinstance(val, Mapping):
+                for sub_k, sub_v in val.items():
+                    if isinstance(sub_v, (str, int, float, bool)):
+                        collected.setdefault(str(sub_k), str(sub_v))
+    except Exception:
+        return {}
+    return collected
+
+
+def _sync_non_secret_streamlit_config(secrets_map: dict[str, str]) -> None:
+    """Apply optional non-credential DATABRIDGE_* settings from st.secrets when env vars are unset."""
+    allowed_keys = (
+        "DATABRIDGE_ENV",
+        "DATABRIDGE_DB_PATH",
+        "DATABRIDGE_UPLOADS_DIR",
+        "DATABRIDGE_LOGS_DIR",
+        "DATABRIDGE_BACKUPS_DIR",
+        "DATABRIDGE_LOG_LEVEL",
+        "DATABRIDGE_ENABLE_DEMO_WORKSPACE",
+        "DATABRIDGE_SESSION_TIMEOUT_MINUTES",
+    )
+    for key in allowed_keys:
+        if key in secrets_map and secrets_map[key].strip() and not os.environ.get(key):
+            os.environ[key] = secrets_map[key].strip()
+
+
+def _database_needs_bootstrap(db_path: Path) -> bool:
+    """Return True if the SQLite database file is absent, missing the users table, or has zero accounts."""
+    if not db_path.exists() or db_path.stat().st_size == 0:
+        return True
+    try:
+        conn = sqlite3.connect(str(db_path), timeout=5.0)
+        try:
+            tbl = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='users'"
+            ).fetchone()
+            if tbl is None:
+                return True
+            user_count = int(conn.execute("SELECT COUNT(*) FROM users").fetchone()[0])
+            return user_count == 0
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return True
+
+
+def _ensure_startup_database(db_path: Path, secrets_map: dict[str, str]) -> None:
+    """Initialize schema & initial RBAC accounts on first boot without overwriting existing records."""
+    if _database_needs_bootstrap(db_path):
+        init_database(db_path=db_path, secret_values=secrets_map)
+        st.session_state["_db_migrations_checked_for"] = str(db_path)
+        return
+
+    if st.session_state.get("_db_migrations_checked_for") != str(db_path):
+        with transaction(db_path) as conn:
+            apply_migrations(conn)
+        st.session_state["_db_migrations_checked_for"] = str(db_path)
+
+
 def _render_login(auth_db_path: Path) -> dict[str, Any] | None:
     """Render clean enterprise login form backed by salted PBKDF2 authentication."""
     _, center_col, _ = st.columns([1.1, 1.5, 1.1])
@@ -144,6 +224,9 @@ def main() -> None:
     )
     inject_enterprise_css()
 
+    secrets_map = _read_streamlit_secrets()
+    _sync_non_secret_streamlit_config(secrets_map)
+
     try:
         runtime_cfg = load_runtime_settings(strict_production=False)
     except ConfigurationError as exc:
@@ -168,6 +251,11 @@ def main() -> None:
         return
 
     prod_db = runtime_cfg.db_path
+    try:
+        _ensure_startup_database(prod_db, secrets_map)
+    except (ConfigurationError, ValueError) as exc:
+        show_notification("error", str(exc))
+        return
     user = st.session_state.get("auth_user")
 
     # Re-validate active user context and enforce inactivity session timeout

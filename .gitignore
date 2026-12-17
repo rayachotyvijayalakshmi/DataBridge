@@ -10,6 +10,7 @@ venv/
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 
 # Confidential uploads, runtime databases, backups, and logs
 data/databridge.db

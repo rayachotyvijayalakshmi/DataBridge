@@ -118,6 +118,7 @@ python -m scripts.healthcheck
 ---
 
 ## Limitations
+- **Streamlit Community Cloud Ephemeral Storage:** On Streamlit Community Cloud, `app/main.py` safely auto-initializes the SQLite database and RBAC accounts from `st.secrets` on boot, but Streamlit Cloud's container filesystem is ephemeral — uploaded files, logs, and SQLite records reset on app sleep, restart, or redeploy. Use Render with a `/var/data` Persistent Disk ([docs/RENDER_DEPLOYMENT.md](file:///d:/DataBridge/docs/RENDER_DEPLOYMENT.md)) for persistent SQLite hosting.
 - Stage 9 migration simulations and reconciliation are **simulation-only** (`simulation_only: True`); no live ERP/MDM write connectors exist.
 - Docker Engine was unavailable on the verification host, so containerized runtime behavior in `Dockerfile`/`docker-compose.yml` remains unverified locally.
 - See [docs/PROJECT_LIMITATIONS.md](file:///d:/DataBridge/docs/PROJECT_LIMITATIONS.md) for the complete list.
