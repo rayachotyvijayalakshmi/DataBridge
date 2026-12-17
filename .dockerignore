@@ -1,0 +1,21 @@
+# Version control & caches
+.git/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets & local runtime data
+.env
+.env.*
+!.env.example
+data/databridge.db
+data/databridge.db-*
+data/*.db
+data/*.db-*
+data/raw_uploads/*
+!data/raw_uploads/.gitkeep
+data/backups/*
+data/demo_workspace/
+logs/*

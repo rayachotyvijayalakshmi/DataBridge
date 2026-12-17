@@ -1,0 +1,36 @@
+supplier_id,supplier_name,country,contact_email,onboarding_date,status
+SUP-0001,Alpine Cocoa Mills Ltd,Switzerland,ops.alpine.cocoa.mills.co@vendor-demo.example,2020-02-21,Active
+SUP-0002,Nordic Oat Milling Co,Germany,ops.nordic.oat.milling.co@vendor-demo.example,2020-03-29,Active
+SUP-0003,Rhein Dairy Extracts Co,Netherlands,ops.rhein.dairy.extracts.co@vendor-demo.example,2020-05-05,Approved
+SUP-0004,Belgian Hazelnut Roasters Co,USA,ops.belgian.hazelnut.roasters.co@vendor-demo.example,2020-06-11,Under Review
+SUP-0005,Andean Cane Sugar Co,United States,ops.andean.cane.sugar.co@vendor-demo.example,2020-07-18,Active
+SUP-0006,Golden Packaging Films Co,Brazil,ops.golden.packaging.films.co@vendor-demo.example,2020-08-24,Active
+SUP-0007,Celtic Vanilla Aromas Co,,ops.celtic.vanilla.aromas.co@vendor-demo.example,2020-09-30,Active
+SUP-0008,Atlantic Sea Salt Works Co,Belgium,ops.atlantic.sea.salt.works.co@vendor-demo.example,2020-11-06,Approved
+SUP-0009,Velvet Sunflower Oils Co,France,not-an-email,2020-12-13,Under Review
+SUP-0010,Cascade Berry Concentrates Co,U.S.A.,ops.cascade.berry.concentrates.co@vendor-demo.example,2021-01-19,Active
+SUP-0011,Solstice Almond Farms Co,Switzerland,ops.solstice.almond.farms.co@vendor-demo.example,2021-02-25,Active
+SUP-0012,Emerald Malt Syrups Co,Germany,ops.emerald.malt.syrups.co@vendor-demo.example,2021-04-03,Active
+SUP-0013,Harvest Carton Print Co,Netherlands,ops.harvest.carton.print.co@vendor-demo.example,2021-05-10,Approved
+SUP-0014,Prairie Spice Blends Co,United Kingdom,ops.prairie.spice.blends.co@vendor-demo.example,2021-06-16,Under Review
+SUP-0015,Summit Starch Refining Co,,ops.summit.starch.refining.co@vendor-demo.example,2021-07-23,Active
+SUP-0016,Veridian Soy Lecithin Co,UK,ops.veridian.soy.lecithin.co@vendor-demo.example,2021-08-29,Active
+SUP-0017,Crown Honey Apiaries Co,Ghana,ops.crown.honey.apiaries.co@vendor-demo.example,2021-10-05,Active
+SUP-0018,Horizon Citrus Zest Co,Belgium,ops.horizon.citrus.zest.co@vendor-demo.example,2021-11-11,Approved
+SUP-0019,Maple Foil Laminates Co,France,ops.maple.foil.laminates.co@vendor-demo.example,2021-12-18,Under Review
+SUP-0020,Pacific Grain Brokers Co,Canada,sales@invalid_domain,2022-01-24,Active
+SUP-0021,Alpine Cocoa Mills Limited,Switzerland,ops.boreal.caramel.works.co@vendor-demo.example,2022-03-02,Active
+SUP-0022,Nordic Oat Milling Corp,Germany,ops.suncrest.pectin.labs.co@vendor-demo.example,2022-04-08,Active
+SUP-0023,Meadow Yogurt Cultures Co,DE,ops.meadow.yogurt.cultures.co@vendor-demo.example,2022-05-15,Approved
+SUP-0024,Artisan Pretzel Flours Co,United Kingdom,ops.artisan.pretzel.flours.co@vendor-demo.example,2022-06-21,Under Review
+SUP-0025,Silver Coconut Oils Co,United States,ops.silver.coconut.oils.co@vendor-demo.example,2022-07-28,Active
+SUP-0026,Sierra Crisp Cereals Co,,ops.sierra.crisp.cereals.co@vendor-demo.example,2022-09-03,Active
+SUP-0027,Fjord Peanut Processors Co,Ghana,ops.fjord.peanut.processors.co@vendor-demo.example,2022-10-10,Active
+SUP-0028,Delta Fibre Extracts Co,Belgium,ops.delta.fibre.extracts.co@vendor-demo.example,2022-11-16,Approved
+SUP-0029,Amber Tin Packaging Co,France,ops.amber.tin.packaging.co@vendor-demo.example,2022-12-23,Under Review
+SUP-0030,Crest Mint Distillers Co,Canada,ops.crest.mint.distillers.co@vendor-demo.example,2023-01-29,Active
+SUP-0031,Beacon Sesame Seeds Co,Switzerland,ops.beacon.sesame.seeds.co@vendor-demo.example,2023-03-07,Active
+SUP-0032,Orchard Rice Puffs Co,Germany,ops.orchard.rice.puffs.co@vendor-demo.example,2023-04-13,Active
+SUP-0033,Timber Ginger Roots Co,Netherlands,ops.timber.ginger.roots.co@vendor-demo.example,2023-05-20,Approved
+SUP-0005,Granite Cinnamon Traders Co,United Kingdom,ops.granite.cinnamon.traders.co@vendor-demo.example,2023-06-26,Under Review
+SUP-0012,Vanguard Maple Refineries Co,United States,ops.vanguard.maple.refineries.co@vendor-demo.example,2023-08-02,Active

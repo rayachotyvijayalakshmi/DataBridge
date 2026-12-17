@@ -1,0 +1,13 @@
+plant_id,plant_name,country,city,capacity_tons_month,certification_status
+PLT-001,Zurich Cocoa Refinery,Switzerland,Zurich,1400.0,FSSC-22000
+PLT-002,Munich Bakery Complex,Germany,Munich,2100.0,FSSC-22000
+PLT-003,Rotterdam Biscuit Plant,Netherlands,Rotterdam,1850.0,BRC-AA
+PLT-004,Birmingham Crisp Works,United Kingdom,Birmingham,1600.0,BRC-AA
+PLT-005,Columbus Snack Hub,DE,Cologne,1950.0,FSSC-22000
+PLT-006,Chicago Bar Facility,United States,Chicago,2600.0,SQF-Level3
+PLT-007,Antwerp Praline Plant,Belgium,Antwerp,1250.0,FSSC-22000
+PLT-008,Lyon Wafer Mill,USA,Atlanta,1700.0,SQF-Level3
+PLT-009,Toronto Grain Plant,Canada,Toronto,,FSSC-22000
+PLT-010,Sao Paulo Confectionery,Brazil,Campinas,2200.0,FSSC-22000
+PLT-011,Lille Pastry Works,France,Lille,1300.0,BRC-AA
+PLT-003,Rotterdam Biscuit Plant,Netherlands,Rotterdam,1850.0,BRC-AA

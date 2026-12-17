@@ -1,0 +1,26 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets & environment configuration
+.env
+.env.*
+!.env.example
+
+# Confidential uploads, runtime databases, backups, and logs
+data/databridge.db
+data/databridge.db-*
+data/*.db
+data/*.db-*
+data/raw_uploads/*
+!data/raw_uploads/.gitkeep
+data/backups/*
+data/demo_workspace/
+logs/*
+!logs/.gitkeep.log*
+logs/*
+!logs/.gitkeep

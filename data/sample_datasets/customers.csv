@@ -1,0 +1,61 @@
+customer_id,account_name,channel,country,billing_email,credit_limit_usd
+CUST-0001,MetroRetail Partner 01 Corp,Hypermarket,Switzerland,ap.account01@retail-demo.example,16250.0
+CUST-0002,MetroRetail Partner 02 Corp,Convenience,Germany,ap.account02@retail-demo.example,17500.0
+CUST-0003,MetroRetail Partner 03 Corp,Wholesale,Netherlands,ap.account03@retail-demo.example,18750.0
+CUST-0004,MetroRetail Partner 04 Corp,E-Commerce,United Kingdom,,20000.0
+CUST-0005,MetroRetail Partner 05 Corp,Foodservice,United States,ap.account05@retail-demo.example,21250.0
+CUST-0006,MetroRetail Partner 06 Corp,Hypermarket,Brazil,ap.account06@retail-demo.example,22500.0
+CUST-0007,MetroRetail Partner 07 Corp,Convenience,U.S.A.,ap.account07@retail-demo.example,23750.0
+CUST-0008,MetroRetail Partner 08 Corp,Wholesale,Belgium,ap.account08@retail-demo.example,25000.0
+CUST-0009,MetroRetail Partner 09 Corp,E-Commerce,France,billing_at_mart.com,26250.0
+CUST-0010,MetroRetail Partner 10 Corp,Foodservice,Canada,ap.account10@retail-demo.example,27500.0
+CUST-0011,MetroRetail Partner 11 Corp,Hypermarket,Switzerland,ap.account11@retail-demo.example,28750.0
+CUST-0012,MetroRetail Partner 12 Corp,Convenience,Germany,ap.account12@retail-demo.example,30000.0
+CUST-0013,MetroRetail Partner 13 Corp,Wholesale,Netherlands,ap.account13@retail-demo.example,-5000.0
+CUST-0014,MetroRetail Partner 14 Corp,E-Commerce,United Kingdom,ap.account14@retail-demo.example,32500.0
+CUST-0015,MetroRetail Partner 15 Corp,Foodservice,United States,ap.account15@retail-demo.example,33750.0
+CUST-0016,MetroRetail Partner 16 Corp,Hypermarket,Brazil,,35000.0
+CUST-0017,MetroRetail Partner 17 Corp,Convenience,Ghana,ap.account17@retail-demo.example,36250.0
+CUST-0018,MetroRetail Partner 18 Corp,Wholesale,Belgium,ap.account18@retail-demo.example,37500.0
+CUST-0019,MetroRetail Partner 19 Corp,E-Commerce,UK,ap.account19@retail-demo.example,38750.0
+CUST-0020,MetroRetail Partner 20 Corp,Foodservice,Canada,ap.account20@retail-demo.example,40000.0
+CUST-0021,MetroRetail Partner 21 Corp,Hypermarket,Switzerland,ap@,41250.0
+CUST-0022,MetroRetail Partner 22 Corp,Convenience,Germany,ap.account22@retail-demo.example,42500.0
+CUST-0023,MetroRetail Partner 23 Corp,Wholesale,Netherlands,ap.account23@retail-demo.example,43750.0
+CUST-0024,MetroRetail Partner 24 Corp,E-Commerce,United Kingdom,ap.account24@retail-demo.example,45000.0
+CUST-0025,MetroRetail Partner 25 Corp,Foodservice,United States,ap.account25@retail-demo.example,46250.0
+CUST-0026,MetroRetail Partner 26 Corp,Hypermarket,Brazil,ap.account26@retail-demo.example,47500.0
+CUST-0027,MetroRetail Partner 27 Corp,Convenience,Ghana,ap.account27@retail-demo.example,48750.0
+CUST-0028,MetroRetail Partner 28 Corp,Wholesale,Belgium,,50000.0
+CUST-0029,MetroRetail Partner 29 Corp,E-Commerce,France,ap.account29@retail-demo.example,51250.0
+CUST-0030,MetroRetail Partner 30 Corp,Foodservice,USA,ap.account30@retail-demo.example,52500.0
+CUST-0031,MetroRetail Partner 31 Corp,Hypermarket,Switzerland,ap.account31@retail-demo.example,53750.0
+CUST-0032,MetroRetail Partner 32 Corp,Convenience,Germany,ap.account32@retail-demo.example,55000.0
+CUST-0033,MetroRetail Partner 33 Corp,Wholesale,Netherlands,ap.account33@retail-demo.example,56250.0
+CUST-0034,MetroRetail Partner 34 Corp,E-Commerce,United Kingdom,invalid email@demo.example,57500.0
+CUST-0035,MetroRetail Partner 35 Corp,Foodservice,United States,ap.account35@retail-demo.example,58750.0
+CUST-0036,MetroRetail Partner 36 Corp,Hypermarket,Brazil,ap.account36@retail-demo.example,60000.0
+CUST-0037,MetroRetail Partner 37 Corp,Convenience,Ghana,ap.account37@retail-demo.example,61250.0
+CUST-0038,MetroRetail Partner 38 Corp,Wholesale,Belgium,ap.account38@retail-demo.example,62500.0
+CUST-0039,MetroRetail Partner 39 Corp,E-Commerce,France,ap.account39@retail-demo.example,63750.0
+CUST-0040,MetroRetail Partner 40 Corp,Foodservice,Canada,,65000.0
+CUST-0041,MetroRetail Partner 41 Corp,Hypermarket,Switzerland,ap.account41@retail-demo.example,66250.0
+CUST-0042,MetroRetail Partner 42 Corp,Convenience,Germany,ap.account42@retail-demo.example,67500.0
+CUST-0043,MetroRetail Partner 43 Corp,Wholesale,Netherlands,ap.account43@retail-demo.example,68750.0
+CUST-0044,MetroRetail Partner 44 Corp,E-Commerce,United Kingdom,ap.account44@retail-demo.example,70000.0
+CUST-0045,MetroRetail Partner 45 Corp,Foodservice,United States,ap.account45@retail-demo.example,-120.5
+CUST-0046,MetroRetail Partner 46 Corp,Hypermarket,Brazil,,72500.0
+CUST-0047,MetroRetail Partner 47 Corp,Convenience,Ghana,ap.account47@retail-demo.example,73750.0
+CUST-0048,MetroRetail Partner 48 Corp,Wholesale,Belgium,ap.account48@retail-demo.example,75000.0
+CUST-0049,MetroRetail Partner 49 Corp,E-Commerce,France,ap.account49@retail-demo.example,76250.0
+CUST-0050,MetroRetail Partner 50 Corp,Foodservice,Canada,ap.account50@retail-demo.example,77500.0
+CUST-0051,MetroRetail Partner 51 Corp,Hypermarket,Switzerland,ap.account51@retail-demo.example,78750.0
+CUST-0052,MetroRetail Partner 52 Corp,Convenience,Germany,,80000.0
+CUST-0053,MetroRetail Partner 53 Corp,Wholesale,Netherlands,ap.account53@retail-demo.example,81250.0
+CUST-0054,MetroRetail Partner 54 Corp,E-Commerce,United Kingdom,ap.account54@retail-demo.example,82500.0
+CUST-0055,MetroRetail Partner 55 Corp,Foodservice,United States,ap.account55@retail-demo.example,83750.0
+CUST-0056,MetroRetail Partner 56 Corp,Hypermarket,Brazil,ap.account56@retail-demo.example,85000.0
+CUST-0057,MetroRetail Partner 57 Corp,Convenience,Ghana,ap.account57@retail-demo.example,86250.0
+CUST-0058,MetroRetail Partner 58 Corp,Wholesale,Belgium,ap.account58@retail-demo.example,87500.0
+CUST-0004,MetroRetail Partner 59 Corp,E-Commerce,France,ap.account59@retail-demo.example,88750.0
+CUST-0011,MetroRetail Partner 60 Corp,Foodservice,Canada,ap.account60@retail-demo.example,90000.0

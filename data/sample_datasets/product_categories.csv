@@ -1,0 +1,11 @@
+category_id,category_name,parent_segment,tax_code,brand_group
+CAT-001,Dark Chocolate Bars,Confectionery,TX-CHOC-01,SnackSphere
+CAT-002,Milk Chocolate Bites,Confectionery,TX-CHOC-02,SnackSphere
+CAT-003,Oat & Honey Biscuits,Bakery Snacks,TX-BAKE-01,SnackSphere
+CAT-004,Savory Baked Crisps,Savory Snacks,TX-SAVR-01,SnackSphere
+CAT-005,Protein Nut Bars,Nutrition Bars,TX-NUTR-01,SnackSphere
+CAT-006,Wafer Rolls,confectionery,TX-CHOC-03,SnackSphere
+CAT-007,Pretzel Twists,Savory Snacks,TX-SAVR-02,SnackSphere
+CAT-008,Fruit & Yogurt Chews,Confectionery,TX-CONF-04,SnackSphere
+CAT-009,Wholegrain Crackers,Bakery Snacks,TX-BAKE-02,SnackSphere
+CAT-010,Seasonal Gift Assortments,Gifting,TX-GIFT-01,SnackSphere

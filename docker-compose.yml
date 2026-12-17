@@ -1,0 +1,29 @@
+services:
+  databridge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: databridge_app
+    ports:
+      - "8501:8501"
+    environment:
+      DATABRIDGE_ENV: production
+      DATABRIDGE_DB_PATH: /app/data/databridge.db
+      DATABRIDGE_UPLOADS_DIR: /app/data/raw_uploads
+      DATABRIDGE_BACKUPS_DIR: /app/data/backups
+      DATABRIDGE_LOGS_DIR: /app/logs
+      DATABRIDGE_LOG_LEVEL: INFO
+      DATABRIDGE_ENABLE_DEMO_WORKSPACE: "false"
+      DATABRIDGE_ENABLE_SCHEDULER: "false"
+      DATABRIDGE_EXTERNAL_ALERTS_ENABLED: "false"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-m", "scripts.healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    stop_grace_period: 30s
+    restart: unless-stopped

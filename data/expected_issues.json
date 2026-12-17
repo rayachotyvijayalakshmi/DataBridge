@@ -1,0 +1,716 @@
+{
+  "schema_version": "1.0",
+  "demo_company": "SnackSphere Foods (Fictional DEMO DATA)",
+  "seed": 2026,
+  "datasets": {
+    "suppliers.csv": {
+      "logical_name": "Suppliers",
+      "expected_category": "Master Data",
+      "row_count": 35,
+      "column_count": 6,
+      "business_key_columns": [
+        "supplier_id"
+      ],
+      "expected_issues": [
+        {
+          "rule_code": "UNIQ_DUP_ID",
+          "dimension": "Uniqueness",
+          "column": "supplier_id",
+          "affected_row_count": 4,
+          "row_indices": [
+            4,
+            11,
+            33,
+            34
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "UNIQ_FUZZY_ENTITY",
+          "dimension": "Uniqueness",
+          "column": "supplier_name",
+          "affected_row_count": 4,
+          "row_indices": [
+            0,
+            1,
+            20,
+            21
+          ],
+          "severity": "Medium"
+        },
+        {
+          "rule_code": "COMP_REQ_NULL",
+          "dimension": "Completeness",
+          "column": "country",
+          "affected_row_count": 3,
+          "row_indices": [
+            6,
+            14,
+            25
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "VAL_EMAIL_FMT",
+          "dimension": "Validity",
+          "column": "contact_email",
+          "affected_row_count": 2,
+          "row_indices": [
+            8,
+            19
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "CONS_COUNTRY_VARIANT",
+          "dimension": "Consistency",
+          "column": "country",
+          "affected_row_count": 4,
+          "row_indices": [
+            3,
+            9,
+            15,
+            22
+          ],
+          "severity": "Medium"
+        }
+      ]
+    },
+    "suppliers_v2.csv": {
+      "logical_name": "Suppliers",
+      "version": 2,
+      "expected_category": "Master Data",
+      "row_count": 35,
+      "column_count": 6,
+      "business_key_columns": [
+        "supplier_id"
+      ],
+      "expected_issues": []
+    },
+    "products.xlsx": {
+      "logical_name": "Products",
+      "sheet_name": "Products_Master",
+      "expected_sheets": [
+        "Products_Master",
+        "Notes"
+      ],
+      "expected_category": "Master Data",
+      "row_count": 45,
+      "column_count": 7,
+      "business_key_columns": [
+        "product_id"
+      ],
+      "expected_issues": [
+        {
+          "rule_code": "VAL_ID_PATTERN",
+          "dimension": "Validity",
+          "column": "product_id",
+          "affected_row_count": 2,
+          "row_indices": [
+            43,
+            44
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "CONS_CASE_WHITESPACE",
+          "dimension": "Consistency",
+          "column": "product_name",
+          "affected_row_count": 4,
+          "row_indices": [
+            5,
+            7,
+            18,
+            29
+          ],
+          "severity": "Medium"
+        },
+        {
+          "rule_code": "VAL_NUM_RANGE",
+          "dimension": "Validity",
+          "column": "unit_weight_g",
+          "affected_row_count": 1,
+          "row_indices": [
+            12
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "COMP_NULL",
+          "dimension": "Completeness",
+          "column": "unit_price_usd",
+          "affected_row_count": 3,
+          "row_indices": [
+            10,
+            24,
+            36
+          ],
+          "severity": "Medium"
+        },
+        {
+          "rule_code": "REF_ORPHAN_FK",
+          "dimension": "Referential Integrity",
+          "column": "category_id",
+          "parent_dataset": "product_categories.csv",
+          "parent_column": "category_id",
+          "affected_row_count": 1,
+          "row_indices": [
+            31
+          ],
+          "severity": "Critical"
+        }
+      ]
+    },
+    "ingredients.csv": {
+      "logical_name": "Ingredients",
+      "expected_category": "Master Data",
+      "row_count": 50,
+      "column_count": 7,
+      "business_key_columns": [
+        "ingredient_id"
+      ],
+      "expected_issues": [
+        {
+          "rule_code": "COMP_NULL",
+          "dimension": "Completeness",
+          "column": "allergen_flag",
+          "affected_row_count": 5,
+          "row_indices": [
+            4,
+            13,
+            22,
+            31,
+            40
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "COMP_EMPTY_COL",
+          "dimension": "Completeness",
+          "column": "legacy_notes",
+          "affected_row_count": 50,
+          "row_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49
+          ],
+          "severity": "Medium"
+        },
+        {
+          "rule_code": "CONS_UNIT_VARIANT",
+          "dimension": "Consistency",
+          "column": "unit_of_measure",
+          "affected_row_count": 5,
+          "row_indices": [
+            7,
+            11,
+            18,
+            28,
+            35
+          ],
+          "severity": "Medium"
+        },
+        {
+          "rule_code": "VAL_NUM_RANGE",
+          "dimension": "Validity",
+          "column": "shelf_life_days",
+          "affected_row_count": 1,
+          "row_indices": [
+            25
+          ],
+          "severity": "High"
+        }
+      ]
+    },
+    "manufacturing_plants.csv": {
+      "logical_name": "Manufacturing Plants",
+      "expected_category": "Master Data",
+      "row_count": 12,
+      "column_count": 6,
+      "business_key_columns": [
+        "plant_id"
+      ],
+      "expected_issues": [
+        {
+          "rule_code": "UNIQ_EXACT_ROW",
+          "dimension": "Uniqueness",
+          "column": null,
+          "affected_row_count": 2,
+          "row_indices": [
+            2,
+            11
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "UNIQ_DUP_ID",
+          "dimension": "Uniqueness",
+          "column": "plant_id",
+          "affected_row_count": 2,
+          "row_indices": [
+            2,
+            11
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "CONS_COUNTRY_VARIANT",
+          "dimension": "Consistency",
+          "column": "country",
+          "affected_row_count": 2,
+          "row_indices": [
+            4,
+            7
+          ],
+          "severity": "Medium"
+        },
+        {
+          "rule_code": "COMP_NULL",
+          "dimension": "Completeness",
+          "column": "capacity_tons_month",
+          "affected_row_count": 1,
+          "row_indices": [
+            8
+          ],
+          "severity": "Medium"
+        }
+      ]
+    },
+    "product_categories.csv": {
+      "logical_name": "Product Categories",
+      "expected_category": "Reference Data",
+      "row_count": 10,
+      "column_count": 5,
+      "business_key_columns": [
+        "category_id"
+      ],
+      "constant_columns": [
+        "brand_group"
+      ],
+      "expected_issues": [
+        {
+          "rule_code": "CONS_CASE_WHITESPACE",
+          "dimension": "Consistency",
+          "column": "parent_segment",
+          "affected_row_count": 1,
+          "row_indices": [
+            5
+          ],
+          "severity": "Medium"
+        }
+      ]
+    },
+    "supplier_ingredient_mapping.csv": {
+      "logical_name": "Supplier-Ingredient Mapping",
+      "expected_category": "Mapping Data",
+      "row_count": 75,
+      "column_count": 6,
+      "business_key_columns": [
+        "supplier_id",
+        "ingredient_id"
+      ],
+      "expected_issues": [
+        {
+          "rule_code": "REF_ORPHAN_FK",
+          "dimension": "Referential Integrity",
+          "column": "supplier_id",
+          "parent_dataset": "suppliers.csv",
+          "parent_column": "supplier_id",
+          "affected_row_count": 2,
+          "row_indices": [
+            68,
+            69
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "REF_ORPHAN_FK",
+          "dimension": "Referential Integrity",
+          "column": "ingredient_id",
+          "parent_dataset": "ingredients.csv",
+          "parent_column": "ingredient_id",
+          "affected_row_count": 1,
+          "row_indices": [
+            70
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "UNIQ_COMPOSITE_DUP",
+          "dimension": "Uniqueness",
+          "column": "supplier_id,ingredient_id",
+          "affected_row_count": 2,
+          "row_indices": [
+            5,
+            71
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "VAL_DATE_PARSE",
+          "dimension": "Validity",
+          "column": "effective_date",
+          "affected_row_count": 2,
+          "row_indices": [
+            14,
+            42
+          ],
+          "severity": "High"
+        }
+      ]
+    },
+    "product_ingredient_mapping.xlsx": {
+      "logical_name": "Product-Ingredient Mapping",
+      "sheet_name": "BOM_Mappings",
+      "expected_sheets": [
+        "BOM_Mappings"
+      ],
+      "expected_category": "Mapping Data",
+      "row_count": 110,
+      "column_count": 5,
+      "business_key_columns": [
+        "product_id",
+        "ingredient_id"
+      ],
+      "expected_issues": [
+        {
+          "rule_code": "REF_ORPHAN_FK",
+          "dimension": "Referential Integrity",
+          "column": "product_id",
+          "parent_dataset": "products.xlsx",
+          "parent_column": "product_id",
+          "affected_row_count": 2,
+          "row_indices": [
+            105,
+            106
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "VAL_ID_PATTERN",
+          "dimension": "Validity",
+          "column": "product_id",
+          "affected_row_count": 1,
+          "row_indices": [
+            107
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "COMP_NULL",
+          "dimension": "Completeness",
+          "column": "percentage_share",
+          "affected_row_count": 4,
+          "row_indices": [
+            12,
+            34,
+            56,
+            78
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "VAL_NUM_RANGE",
+          "dimension": "Validity",
+          "column": "percentage_share",
+          "affected_row_count": 2,
+          "row_indices": [
+            90,
+            91
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "UNIQ_COMPOSITE_DUP",
+          "dimension": "Uniqueness",
+          "column": "product_id,ingredient_id",
+          "affected_row_count": 2,
+          "row_indices": [
+            10,
+            108
+          ],
+          "severity": "Critical"
+        }
+      ]
+    },
+    "customers.csv": {
+      "logical_name": "Customers",
+      "expected_category": "Master Data",
+      "row_count": 60,
+      "column_count": 6,
+      "business_key_columns": [
+        "customer_id"
+      ],
+      "expected_issues": [
+        {
+          "rule_code": "UNIQ_DUP_ID",
+          "dimension": "Uniqueness",
+          "column": "customer_id",
+          "affected_row_count": 4,
+          "row_indices": [
+            3,
+            10,
+            58,
+            59
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "COMP_NULL",
+          "dimension": "Completeness",
+          "column": "billing_email",
+          "affected_row_count": 6,
+          "row_indices": [
+            3,
+            15,
+            27,
+            39,
+            45,
+            51
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "VAL_EMAIL_FMT",
+          "dimension": "Validity",
+          "column": "billing_email",
+          "affected_row_count": 3,
+          "row_indices": [
+            8,
+            20,
+            33
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "VAL_NUM_RANGE",
+          "dimension": "Validity",
+          "column": "credit_limit_usd",
+          "affected_row_count": 2,
+          "row_indices": [
+            12,
+            44
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "CONS_COUNTRY_VARIANT",
+          "dimension": "Consistency",
+          "column": "country",
+          "affected_row_count": 3,
+          "row_indices": [
+            6,
+            18,
+            29
+          ],
+          "severity": "Medium"
+        }
+      ]
+    },
+    "sales_transactions.csv": {
+      "logical_name": "Sales Transactions",
+      "expected_category": "Transactional Data",
+      "row_count": 250,
+      "column_count": 6,
+      "business_key_columns": [
+        "transaction_id"
+      ],
+      "expected_issues": [
+        {
+          "rule_code": "UNIQ_DUP_ID",
+          "dimension": "Uniqueness",
+          "column": "transaction_id",
+          "affected_row_count": 4,
+          "row_indices": [
+            9,
+            24,
+            248,
+            249
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "VAL_DATE_PARSE",
+          "dimension": "Validity",
+          "column": "transaction_date",
+          "affected_row_count": 3,
+          "row_indices": [
+            19,
+            87,
+            154
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "CONS_DATE_FORMAT",
+          "dimension": "Consistency",
+          "column": "transaction_date",
+          "affected_row_count": 4,
+          "row_indices": [
+            30,
+            60,
+            90,
+            120
+          ],
+          "severity": "Low"
+        },
+        {
+          "rule_code": "REF_ORPHAN_FK",
+          "dimension": "Referential Integrity",
+          "column": "customer_id",
+          "parent_dataset": "customers.csv",
+          "parent_column": "customer_id",
+          "affected_row_count": 4,
+          "row_indices": [
+            201,
+            202,
+            203,
+            204
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "REF_ORPHAN_FK",
+          "dimension": "Referential Integrity",
+          "column": "product_id",
+          "parent_dataset": "products.xlsx",
+          "parent_column": "product_id",
+          "affected_row_count": 5,
+          "row_indices": [
+            210,
+            211,
+            212,
+            213,
+            214
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "VAL_NUM_RANGE",
+          "dimension": "Validity",
+          "column": "quantity",
+          "affected_row_count": 3,
+          "row_indices": [
+            45,
+            112,
+            188
+          ],
+          "severity": "High"
+        }
+      ]
+    },
+    "production_batches.xlsx": {
+      "logical_name": "Production Batches",
+      "sheet_name": "Batches",
+      "expected_sheets": [
+        "Batches"
+      ],
+      "expected_category": "Transactional Data",
+      "row_count": 120,
+      "column_count": 7,
+      "business_key_columns": [
+        "batch_id"
+      ],
+      "expected_issues": [
+        {
+          "rule_code": "VAL_DATE_ORDER",
+          "dimension": "Validity",
+          "column": "expiry_date",
+          "affected_row_count": 3,
+          "row_indices": [
+            14,
+            52,
+            98
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "REF_ORPHAN_FK",
+          "dimension": "Referential Integrity",
+          "column": "plant_id",
+          "parent_dataset": "manufacturing_plants.csv",
+          "parent_column": "plant_id",
+          "affected_row_count": 2,
+          "row_indices": [
+            115,
+            116
+          ],
+          "severity": "Critical"
+        },
+        {
+          "rule_code": "COMP_NULL",
+          "dimension": "Completeness",
+          "column": "qa_status",
+          "affected_row_count": 6,
+          "row_indices": [
+            8,
+            23,
+            41,
+            67,
+            84,
+            102
+          ],
+          "severity": "High"
+        },
+        {
+          "rule_code": "VAL_NUM_RANGE",
+          "dimension": "Validity",
+          "column": "batch_qty_kg",
+          "affected_row_count": 2,
+          "row_indices": [
+            30,
+            75
+          ],
+          "severity": "High"
+        }
+      ]
+    }
+  }
+}
