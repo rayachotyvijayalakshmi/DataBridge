@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from core.config import DB_PATH, RAW_UPLOADS_DIR
+from core.config import get_db_path, get_uploads_dir
 from core.exceptions import DuplicateDatasetError, FileValidationError
 from core.logging_setup import get_logger
 from db import repositories as repo
@@ -67,7 +67,7 @@ def check_existing_logical_dataset(
     db_path: Path | None = None,
 ) -> dict[str, Any] | None:
     """Check if a logical dataset with the given name already exists."""
-    conn = get_connection(db_path or DB_PATH)
+    conn = get_connection(db_path or get_db_path())
     try:
         existing = repo.get_logical_dataset_by_name(conn, logical_name)
         if existing is None:
@@ -92,8 +92,8 @@ def ingest_and_profile_file(
     original_filename: str | None = None,
 ) -> IngestionResult:
     """Ingest a CSV/XLSX/XLS file immutably, profile columns, and persist v1 or v+1."""
-    target_db = db_path or DB_PATH
-    target_uploads = uploads_dir or RAW_UPLOADS_DIR
+    target_db = db_path or get_db_path()
+    target_uploads = uploads_dir or get_uploads_dir()
     display_name = original_filename or source_path.name
     resolved_logical_name = (logical_name or derive_logical_name(display_name)).strip()
 
@@ -235,7 +235,7 @@ def ingest_uploaded_bytes(
     uploads_dir: Path | None = None,
 ) -> IngestionResult:
     """Save uploaded bytes to a temporary validated copy and ingest into DataBridge."""
-    target_uploads = uploads_dir or RAW_UPLOADS_DIR
+    target_uploads = uploads_dir or get_uploads_dir()
     staged_path = save_uploaded_bytes(filename, raw_bytes, uploads_dir=target_uploads)
     try:
         return ingest_and_profile_file(
@@ -255,7 +255,7 @@ def ingest_uploaded_bytes(
 
 
 def list_active_datasets(db_path: Path | None = None) -> list[dict[str, Any]]:
-    conn = get_connection(db_path or DB_PATH)
+    conn = get_connection(db_path or get_db_path())
     try:
         return repo.list_current_datasets(conn)
     finally:
@@ -263,7 +263,7 @@ def list_active_datasets(db_path: Path | None = None) -> list[dict[str, Any]]:
 
 
 def get_dataset_details(dataset_id: int, db_path: Path | None = None) -> dict[str, Any] | None:
-    conn = get_connection(db_path or DB_PATH)
+    conn = get_connection(db_path or get_db_path())
     try:
         ds = repo.get_dataset_by_id(conn, dataset_id)
         if ds is None:
@@ -277,7 +277,7 @@ def get_dataset_details(dataset_id: int, db_path: Path | None = None) -> dict[st
 
 
 def get_version_history(logical_dataset_id: int, db_path: Path | None = None) -> list[dict[str, Any]]:
-    conn = get_connection(db_path or DB_PATH)
+    conn = get_connection(db_path or get_db_path())
     try:
         return repo.list_versions_for_logical_dataset(conn, logical_dataset_id)
     finally:
@@ -285,7 +285,7 @@ def get_version_history(logical_dataset_id: int, db_path: Path | None = None) ->
 
 
 def get_data_dictionary(dataset_id: int, db_path: Path | None = None) -> list[dict[str, Any]]:
-    conn = get_connection(db_path or DB_PATH)
+    conn = get_connection(db_path or get_db_path())
     try:
         return repo.get_dataset_columns(conn, dataset_id)
     finally:
@@ -303,7 +303,7 @@ def update_data_dictionary_column(
 ) -> dict[str, Any]:
     """Persist edits to a column's Data Dictionary business description and required flag."""
     now = _utc_now_iso()
-    with transaction(db_path or DB_PATH) as conn:
+    with transaction(db_path or get_db_path()) as conn:
         updated = repo.update_column_dictionary_entry(
             conn,
             column_id=column_id,
@@ -335,7 +335,7 @@ def update_business_keys(
 ) -> None:
     """Configure single or composite business key columns for a dataset version."""
     now = _utc_now_iso()
-    with transaction(db_path or DB_PATH) as conn:
+    with transaction(db_path or get_db_path()) as conn:
         cols = repo.get_dataset_columns(conn, dataset_id)
         valid_names = {c["column_name"] for c in cols}
         for kc in key_columns:

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from core.config import DB_PATH, DEFAULT_SCORING_THRESHOLDS
+from core.config import DEFAULT_SCORING_THRESHOLDS, get_db_path
 from core.exceptions import AuthorizationError, NotFoundError
 from core.security import has_permission
 from db import repositories as repo
@@ -50,7 +50,7 @@ def get_quality_trends(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Compute historical quality score trends and rule contributions from persisted assessments."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     _verify_reader(actor_user_id, target_db)
 
     conn = get_connection(target_db)
@@ -67,7 +67,7 @@ def get_migration_analytics(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Return readiness bottlenecks, blocker/warning patterns, and recommendation backlogs."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     _verify_reader(actor_user_id, target_db)
 
     explorer = get_explorer_dataset_rows(db_path=target_db)
@@ -92,7 +92,7 @@ def get_dataset_anomaly_insights(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Detect statistical anomalies, cross-version drift, and persisted rule violations for a dataset."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     _verify_reader(actor_user_id, target_db)
 
     conn = get_connection(target_db)
@@ -134,7 +134,7 @@ def get_duplicate_analysis(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Analyze exact, business/composite-key, and fuzzy candidate duplicate groups read-only."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     _verify_reader(actor_user_id, target_db)
 
     conn = get_connection(target_db)
@@ -172,7 +172,7 @@ def get_relationship_impact(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Analyze confirmed relationship orphan exposure and parent/child dependency clusters."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     _verify_reader(actor_user_id, target_db)
 
     rels = list_relationships(db_path=target_db)
@@ -186,7 +186,7 @@ def get_risk_prioritization(
     db_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Compute documented 0-100 risk prioritization across active datasets."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     _verify_reader(actor_user_id, target_db)
 
     explorer = get_explorer_dataset_rows(db_path=target_db)
@@ -225,7 +225,7 @@ def get_comparative_analytics(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Return side-by-side active dataset and cross-version comparison matrices."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     _verify_reader(actor_user_id, target_db)
 
     explorer = get_explorer_dataset_rows(db_path=target_db)

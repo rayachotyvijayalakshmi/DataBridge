@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from core.config import DB_PATH
+from core.config import get_db_path
 from core.exceptions import AuthorizationError, NotFoundError, ValidationError
 from core.logging_setup import get_logger
 from core.security import has_permission
@@ -73,7 +73,7 @@ def discover_and_stage_relationships(
     db_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Discover potential relationships across datasets and persist as 'Pending Confirmation'."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     conn = get_connection(target_db)
@@ -194,7 +194,7 @@ def propose_relationship(
     p_col_str = ",".join(p_col_list)
     c_col_str = ",".join(c_col_list)
 
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     conn = get_connection(target_db)
@@ -306,7 +306,7 @@ def confirm_relationship(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Confirm a relationship (Admin/Data Steward) and compute active validation status."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     conn = get_connection(target_db)
@@ -417,7 +417,7 @@ def _transition_relationship_inactive_or_rejected(
     reason: str,
     db_path: Path | None,
 ) -> dict[str, Any]:
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
     with transaction(target_db) as conn:
         reviewer = _authorize_actor(conn, reviewer_id, "approve_governance")
@@ -472,7 +472,7 @@ def revalidate_relationship(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Re-run validation on a relationship without changing Pending/Rejected/Inactive approval state."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     conn = get_connection(target_db)

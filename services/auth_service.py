@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from core.config import DB_PATH
+from core.config import get_db_path
 from core.exceptions import AuthorizationError, ConfigurationError
 from core.logging_setup import get_logger
 from core.security import has_permission, verify_password
@@ -44,7 +44,7 @@ def authenticate_user(
     if not clean_username or not password:
         raise AuthorizationError("Username and password are required.")
 
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     conn = get_connection(target_db)
@@ -93,7 +93,7 @@ def authenticate_user(
 
 def get_user_context(user_id: int, *, db_path: Path | None = None) -> dict[str, Any] | None:
     """Fetch active sanitized user context without credentials."""
-    conn = get_connection(db_path or DB_PATH)
+    conn = get_connection(db_path or get_db_path())
     try:
         try:
             user = repo.get_user_by_id(conn, user_id)
@@ -108,7 +108,7 @@ def get_user_context(user_id: int, *, db_path: Path | None = None) -> dict[str, 
 
 def list_users_directory(*, actor_user_id: int, db_path: Path | None = None) -> list[dict[str, Any]]:
     """Return user directory without credentials (requires active user session)."""
-    conn = get_connection(db_path or DB_PATH)
+    conn = get_connection(db_path or get_db_path())
     try:
         actor = repo.get_user_by_id(conn, actor_user_id)
         if actor is None or int(actor["is_active"]) != 1:
@@ -122,7 +122,7 @@ def record_logout(*, user_id: int, username: str, db_path: Path | None = None) -
     """Record explicit logout event in audit logs."""
     now = _utc_now_iso()
     try:
-        with transaction(db_path or DB_PATH) as conn:
+        with transaction(db_path or get_db_path()) as conn:
             repo.insert_audit_log(
                 conn,
                 user_id=user_id,

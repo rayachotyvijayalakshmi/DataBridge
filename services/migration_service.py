@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from core.config import DB_PATH
+from core.config import get_db_path
 from core.exceptions import AuthorizationError, NotFoundError, ValidationError
 from core.logging_setup import get_logger
 from core.security import has_permission
@@ -61,7 +61,7 @@ def assess_migration_readiness(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Evaluate overall migration readiness and generate recommendations for a dataset version."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     with transaction(target_db) as conn:

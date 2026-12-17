@@ -33,15 +33,15 @@ from app.pages_impl import (
     settings,
 )
 from app.theme import inject_enterprise_css
-from core.config import DATA_DIR, DB_PATH, RAW_UPLOADS_DIR
+from core.config import get_db_path, get_uploads_dir
 from core.exceptions import AuthorizationError, ConfigurationError, DataBridgeError
 from core.logging_setup import get_logger, safe_user_error_message
 from core.security import has_permission
 from core.settings import load_runtime_settings
 from services.auth_service import authenticate_user, get_user_context, record_logout
 from services.demo_workspace_service import (
-    DEMO_DB_PATH,
-    DEMO_UPLOADS_DIR,
+    get_demo_db_path,
+    get_demo_uploads_dir,
     get_demo_workspace_status,
 )
 from services.monitoring_service import collect_system_health
@@ -85,10 +85,10 @@ PAGE_ICONS: dict[str, str] = {
 
 def _resolve_active_paths() -> tuple[Path, Path, str]:
     """Resolve active workspace database and upload directory (supports isolated demo and test env)."""
-    prod_db = Path(os.environ.get("DATABRIDGE_DB_PATH") or DB_PATH)
-    prod_uploads = Path(os.environ.get("DATABRIDGE_UPLOADS_DIR") or RAW_UPLOADS_DIR)
-    demo_db = Path(os.environ.get("DATABRIDGE_DEMO_DB_PATH") or DEMO_DB_PATH)
-    demo_uploads = Path(os.environ.get("DATABRIDGE_DEMO_UPLOADS_DIR") or DEMO_UPLOADS_DIR)
+    prod_db = get_db_path()
+    prod_uploads = get_uploads_dir()
+    demo_db = get_demo_db_path()
+    demo_uploads = get_demo_uploads_dir()
 
     mode = st.session_state.get("workspace_mode", "production")
     if mode == "demo" and demo_db.exists():
@@ -222,7 +222,7 @@ def main() -> None:
         )
 
         # Workspace Isolation Selector (Production vs Isolated Demo)
-        demo_db_file = Path(os.environ.get("DATABRIDGE_DEMO_DB_PATH") or DEMO_DB_PATH)
+        demo_db_file = get_demo_db_path()
         demo_status = get_demo_workspace_status(demo_db_file)
         if runtime_cfg.enable_demo_workspace and demo_status["exists"]:
             if ws_mode != st.session_state.get("_synced_workspace_mode"):
@@ -289,8 +289,8 @@ def main() -> None:
         "enable_demo_workspace": runtime_cfg.enable_demo_workspace,
         "workspace_mode": ws_mode,
         "prod_db_path": prod_db,
-        "demo_db_path": Path(os.environ.get("DATABRIDGE_DEMO_DB_PATH") or DEMO_DB_PATH),
-        "demo_uploads_dir": Path(os.environ.get("DATABRIDGE_DEMO_UPLOADS_DIR") or DEMO_UPLOADS_DIR),
+        "demo_db_path": get_demo_db_path(),
+        "demo_uploads_dir": get_demo_uploads_dir(),
     }
     page_map = {k: fn for k, _, fn in NAV_PAGES}
     try:

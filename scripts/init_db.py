@@ -9,13 +9,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from core.config import (
-    DB_PATH,
     DEFAULT_MANDATORY_METADATA_FIELDS,
     DEFAULT_SCORING_THRESHOLDS,
     DEFAULT_SCORING_WEIGHTS,
-    RAW_UPLOADS_DIR,
     SAMPLE_DATASETS_DIR,
     SCHEMA_PATH,
+    get_backups_dir,
+    get_db_path,
+    get_logs_dir,
+    get_uploads_dir,
 )
 from core.exceptions import ConfigurationError
 from core.logging_setup import get_logger
@@ -60,11 +62,13 @@ def init_database(db_path: Path | None = None, schema_path: Path | None = None) 
     Idempotent: if accounts already exist, re-running preserves all existing records
     without requiring initial setup environment variables.
     """
-    target_db = db_path or Path(os.environ.get("DATABRIDGE_DB_PATH") or DB_PATH)
+    target_db = db_path or get_db_path()
     target_schema = schema_path or SCHEMA_PATH
-    uploads_dir = Path(os.environ.get("DATABRIDGE_UPLOADS_DIR") or RAW_UPLOADS_DIR)
+    uploads_dir = get_uploads_dir()
 
     uploads_dir.mkdir(parents=True, exist_ok=True)
+    get_logs_dir().mkdir(parents=True, exist_ok=True)
+    get_backups_dir().mkdir(parents=True, exist_ok=True)
     SAMPLE_DATASETS_DIR.mkdir(parents=True, exist_ok=True)
 
     schema_sql = target_schema.read_text(encoding="utf-8")

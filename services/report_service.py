@@ -11,7 +11,7 @@ from typing import Any
 import pandas as pd
 from fpdf import FPDF
 
-from core.config import DB_PATH
+from core.config import get_db_path
 from core.exceptions import AuthorizationError, NotFoundError, ValidationError
 from core.security import has_permission
 from db import repositories as repo
@@ -413,7 +413,7 @@ def generate_report_payload(
     if fmt not in REPORT_FORMATS:
         raise ValidationError(f"Unsupported export format '{file_format}'. Allowed: {', '.join(REPORT_FORMATS)}.")
 
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     conn = get_connection(target_db)
     try:
         actor = repo.get_user_by_id(conn, actor_user_id)

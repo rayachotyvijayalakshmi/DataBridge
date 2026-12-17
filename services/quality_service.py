@@ -10,7 +10,7 @@ from typing import Any
 
 import pandas as pd
 
-from core.config import DB_PATH
+from core.config import get_db_path
 from core.exceptions import AuthorizationError, NotFoundError, ValidationError
 from core.logging_setup import get_logger
 from core.security import has_permission
@@ -136,7 +136,7 @@ def run_quality_assessment(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Run a fresh 5-dimension quality evaluation on a dataset version and persist results."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     # Read-only load & preparation before transaction write
@@ -327,7 +327,7 @@ def update_issue_review_status(
         )
 
     clean_notes = (reviewer_notes or "").strip()
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     with transaction(target_db) as conn:

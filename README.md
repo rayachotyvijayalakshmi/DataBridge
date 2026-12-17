@@ -108,6 +108,7 @@ python -m scripts.healthcheck
 - [Architecture](file:///d:/DataBridge/docs/ARCHITECTURE.md)
 - [User & 14-Step Demo Guide](file:///d:/DataBridge/docs/USER_GUIDE.md)
 - [Installation Guide](file:///d:/DataBridge/docs/INSTALLATION.md)
+- [Render Deployment Guide (Persistent SQLite)](file:///d:/DataBridge/docs/RENDER_DEPLOYMENT.md)
 - [Database Schema Reference](file:///d:/DataBridge/docs/DATABASE_SCHEMA.md)
 - [Security Architecture](file:///d:/DataBridge/docs/SECURITY.md)
 - [Testing Guide](file:///d:/DataBridge/docs/TESTING.md)

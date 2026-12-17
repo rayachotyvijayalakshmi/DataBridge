@@ -233,10 +233,110 @@ def test_password_policy_salting_and_security_helpers() -> None:
 def test_init_database_honors_env_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, temp_seed_env: dict[str, str]) -> None:
     custom_db = tmp_path / "env_custom.db"
     custom_up = tmp_path / "env_uploads"
+    custom_logs = tmp_path / "env_logs"
+    custom_backups = tmp_path / "env_backups"
     monkeypatch.setenv("DATABRIDGE_DB_PATH", str(custom_db))
     monkeypatch.setenv("DATABRIDGE_UPLOADS_DIR", str(custom_up))
+    monkeypatch.setenv("DATABRIDGE_LOGS_DIR", str(custom_logs))
+    monkeypatch.setenv("DATABRIDGE_BACKUPS_DIR", str(custom_backups))
 
     resolved = init_database()
     assert resolved == custom_db
     assert custom_db.exists()
     assert custom_up.exists()
+    assert custom_logs.exists()
+    assert custom_backups.exists()
+
+
+def test_env_path_resolution_local_and_render_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
+    from core.config import (
+        BASE_DIR,
+        DATA_DIR,
+        RENDER_DATA_DIR,
+        SAMPLE_DATASETS_DIR,
+        get_backups_dir,
+        get_db_path,
+        get_logs_dir,
+        get_uploads_dir,
+    )
+
+    for var in (
+        "DATABRIDGE_DB_PATH",
+        "DATABRIDGE_UPLOADS_DIR",
+        "DATABRIDGE_LOGS_DIR",
+        "DATABRIDGE_BACKUPS_DIR",
+        "DATABRIDGE_STORAGE_ROOT",
+        "RENDER",
+        "RENDER_SERVICE_ID",
+    ):
+        monkeypatch.delenv(var, raising=False)
+
+    # Local Windows development defaults
+    assert get_db_path() == DATA_DIR / "databridge.db"
+    assert get_uploads_dir() == DATA_DIR / "raw_uploads"
+    assert get_logs_dir() == BASE_DIR / "logs"
+    assert get_backups_dir() == DATA_DIR / "backups"
+    assert SAMPLE_DATASETS_DIR == DATA_DIR / "sample_datasets"
+
+    # Render runtime defaults (/var/data persistent disk, while sample datasets remain in repo)
+    monkeypatch.setenv("RENDER", "true")
+    assert get_db_path() == RENDER_DATA_DIR / "databridge.db"
+    assert get_uploads_dir() == RENDER_DATA_DIR / "raw_uploads"
+    assert get_logs_dir() == RENDER_DATA_DIR / "logs"
+    assert get_backups_dir() == RENDER_DATA_DIR / "backups"
+    assert SAMPLE_DATASETS_DIR == DATA_DIR / "sample_datasets"
+
+
+def test_render_style_env_paths_end_to_end_and_idempotent_reinit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, temp_seed_env: dict[str, str]
+) -> None:
+    from core.settings import load_runtime_settings
+    from db.connection import get_connection
+    from services.backup_service import create_database_backup
+    from services.dataset_service import ingest_uploaded_bytes, list_active_datasets
+
+    persistent_root = tmp_path / "var_data"
+    db_file = persistent_root / "databridge.db"
+    uploads_dir = persistent_root / "raw_uploads"
+    logs_dir = persistent_root / "logs"
+    backups_dir = persistent_root / "backups"
+
+    monkeypatch.setenv("DATABRIDGE_ENV", "production")
+    monkeypatch.setenv("DATABRIDGE_DB_PATH", str(db_file))
+    monkeypatch.setenv("DATABRIDGE_UPLOADS_DIR", str(uploads_dir))
+    monkeypatch.setenv("DATABRIDGE_LOGS_DIR", str(logs_dir))
+    monkeypatch.setenv("DATABRIDGE_BACKUPS_DIR", str(backups_dir))
+
+    # First boot initialization with empty persistent disk
+    init_database()
+    cfg = load_runtime_settings(strict_production=True)
+    assert cfg.db_path == db_file
+    assert cfg.uploads_dir == uploads_dir
+    assert cfg.logs_dir == logs_dir
+    assert cfg.backups_dir == backups_dir
+
+    # Connections, dataset uploads, and backups resolve configured env paths automatically
+    conn = get_connection()
+    try:
+        admin_id = int(conn.execute("SELECT user_id FROM users WHERE username = 'admin'").fetchone()["user_id"])
+    finally:
+        conn.close()
+
+    res = ingest_uploaded_bytes(
+        "render_vendors.csv",
+        b"supplier_id,supplier_name\nSUP-1,Alpine Cocoa\n",
+        logical_name="Render Vendors",
+        uploaded_by=admin_id,
+    )
+    assert res.stored_filepath.parent == uploads_dir
+
+    backup = create_database_backup(actor_user_id=admin_id)
+    assert Path(backup["backup_filepath"]).parent == backups_dir
+
+    # Subsequent restart/redeploy without password env vars preserves users and datasets cleanly
+    for _, _, _, _, env_var in INITIAL_ACCOUNTS:
+        monkeypatch.delenv(env_var, raising=False)
+
+    init_database()
+    active = list_active_datasets()
+    assert len(active) == 1 and active[0]["logical_name"] == "Render Vendors"

@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from core.config import DATA_CATEGORIES, DB_PATH
+from core.config import DATA_CATEGORIES, get_db_path
 from core.exceptions import AuthorizationError, NotFoundError, ValidationError
 from core.logging_setup import get_logger
 from core.security import has_permission
@@ -56,7 +56,7 @@ def classify_and_save_dataset(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Generate and persist a Pending Review classification recommendation for a dataset."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     with transaction(target_db) as conn:
@@ -132,7 +132,7 @@ def confirm_classification(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Confirm the AI classification recommendation as final approved category."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     with transaction(target_db) as conn:
@@ -182,7 +182,7 @@ def override_classification(
     if len(clean_reason) < 3:
         raise ValidationError("A meaningful override reason (at least 3 characters) is required.")
 
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     with transaction(target_db) as conn:
@@ -227,7 +227,7 @@ def reject_classification(
     if len(clean_reason) < 3:
         raise ValidationError("A rejection reason (at least 3 characters) is required.")
 
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     with transaction(target_db) as conn:

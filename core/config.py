@@ -2,16 +2,83 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
-# Base paths
+# Base repository paths (source files & synthetic sample datasets stay in repo)
 BASE_DIR: Path = Path(__file__).resolve().parent.parent
 DATA_DIR: Path = BASE_DIR / "data"
-RAW_UPLOADS_DIR: Path = DATA_DIR / "raw_uploads"
 SAMPLE_DATASETS_DIR: Path = DATA_DIR / "sample_datasets"
-LOGS_DIR: Path = BASE_DIR / "logs"
-DB_PATH: Path = DATA_DIR / "databridge.db"
 SCHEMA_PATH: Path = BASE_DIR / "db" / "schema.sql"
+RENDER_DATA_DIR: Path = Path("/var/data")
+
+
+def _is_render_environment() -> bool:
+    return (
+        os.environ.get("RENDER", "").strip().lower() in ("1", "true", "yes")
+        or bool((os.environ.get("RENDER_SERVICE_ID") or "").strip())
+    )
+
+
+def get_storage_root() -> Path | None:
+    """Return configured persistent storage root (e.g. /var/data on Render) or None for local defaults."""
+    explicit_root = (os.environ.get("DATABRIDGE_STORAGE_ROOT") or "").strip()
+    if explicit_root:
+        return Path(explicit_root)
+    if _is_render_environment():
+        return RENDER_DATA_DIR
+    return None
+
+
+def get_db_path() -> Path:
+    """Resolve the active SQLite database path from environment or environment-aware defaults."""
+    raw = (os.environ.get("DATABRIDGE_DB_PATH") or "").strip()
+    if raw:
+        return Path(raw)
+    root = get_storage_root()
+    if root is not None:
+        return root / "databridge.db"
+    return DATA_DIR / "databridge.db"
+
+
+def get_uploads_dir() -> Path:
+    """Resolve the immutable uploaded files directory."""
+    raw = (os.environ.get("DATABRIDGE_UPLOADS_DIR") or "").strip()
+    if raw:
+        return Path(raw)
+    root = get_storage_root()
+    if root is not None:
+        return root / "raw_uploads"
+    return DATA_DIR / "raw_uploads"
+
+
+def get_logs_dir() -> Path:
+    """Resolve the structured application and error log directory."""
+    raw = (os.environ.get("DATABRIDGE_LOGS_DIR") or "").strip()
+    if raw:
+        return Path(raw)
+    root = get_storage_root()
+    if root is not None:
+        return root / "logs"
+    return BASE_DIR / "logs"
+
+
+def get_backups_dir() -> Path:
+    """Resolve the SQLite backup directory."""
+    raw = (os.environ.get("DATABRIDGE_BACKUPS_DIR") or "").strip()
+    if raw:
+        return Path(raw)
+    root = get_storage_root()
+    if root is not None:
+        return root / "backups"
+    return DATA_DIR / "backups"
+
+
+# Module-level resolved defaults evaluated from environment variables
+RAW_UPLOADS_DIR: Path = get_uploads_dir()
+LOGS_DIR: Path = get_logs_dir()
+BACKUPS_DIR: Path = get_backups_dir()
+DB_PATH: Path = get_db_path()
 
 # Upload validation limits
 ALLOWED_EXTENSIONS: tuple[str, ...] = (".csv", ".xlsx", ".xls")

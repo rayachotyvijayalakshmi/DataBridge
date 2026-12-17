@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from core.config import DB_PATH
+from core.config import get_db_path
 from core.exceptions import AuthorizationError, NotFoundError, ValidationError
 from core.logging_setup import get_logger
 from core.security import has_permission
@@ -97,7 +97,7 @@ def propose_or_update_metadata(
     if "dataset_status" in updates and updates["dataset_status"] not in METADATA_LIFECYCLE_STATUSES:
         raise ValidationError(f"Invalid lifecycle status '{updates['dataset_status']}'.")
 
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     with transaction(target_db) as conn:
@@ -178,7 +178,7 @@ def update_column_catalogue_metadata(
         else:
             normalized[k] = v
 
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     with transaction(target_db) as conn:
@@ -229,7 +229,7 @@ def approve_metadata(
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Approve dataset metadata after verifying mandatory metadata completeness (Admin/Data Steward)."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     with transaction(target_db) as conn:
@@ -278,7 +278,7 @@ def reject_metadata(
     if len(clean_reason) < 3:
         raise ValidationError("A rejection reason (at least 3 characters) is required.")
 
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = _utc_now_iso()
 
     with transaction(target_db) as conn:

@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from core.config import DATA_CATEGORIES, DB_PATH, DEFAULT_SCORING_THRESHOLDS, DEFAULT_SCORING_WEIGHTS
+from core.config import DATA_CATEGORIES, DEFAULT_SCORING_THRESHOLDS, DEFAULT_SCORING_WEIGHTS, get_db_path
 from core.exceptions import AuthorizationError, ValidationError
 from core.security import has_permission
 from db import repositories as repo
@@ -80,7 +80,7 @@ def get_explorer_dataset_rows(*, db_path: Path | None = None) -> list[dict[str, 
 
 def get_overview_metrics(*, db_path: Path | None = None) -> dict[str, Any]:
     """Compute all Overview Dashboard KPIs and distributions strictly from persisted DB records."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     rows = get_explorer_dataset_rows(db_path=target_db)
 
     conn = get_connection(target_db)

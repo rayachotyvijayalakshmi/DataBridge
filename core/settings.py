@@ -9,11 +9,11 @@ from typing import Any
 
 from core.config import (
     BASE_DIR,
-    DATA_DIR,
-    DB_PATH,
-    LOGS_DIR,
     MAX_UPLOAD_SIZE_MB,
-    RAW_UPLOADS_DIR,
+    get_backups_dir,
+    get_db_path,
+    get_logs_dir,
+    get_uploads_dir,
 )
 from core.exceptions import ConfigurationError
 
@@ -82,10 +82,10 @@ def load_runtime_settings(
             f"Invalid DATABRIDGE_LOG_LEVEL '{log_level}'. Allowed values: {', '.join(VALID_LOG_LEVELS)}."
         )
 
-    db_path = Path(os.environ.get("DATABRIDGE_DB_PATH") or DB_PATH)
-    uploads_dir = Path(os.environ.get("DATABRIDGE_UPLOADS_DIR") or RAW_UPLOADS_DIR)
-    backups_dir = Path(os.environ.get("DATABRIDGE_BACKUPS_DIR") or (DATA_DIR / "backups"))
-    logs_dir = Path(os.environ.get("DATABRIDGE_LOGS_DIR") or LOGS_DIR)
+    db_path = get_db_path()
+    uploads_dir = get_uploads_dir()
+    backups_dir = get_backups_dir()
+    logs_dir = get_logs_dir()
 
     max_upload_mb = _parse_int(os.environ.get("DATABRIDGE_MAX_UPLOAD_MB"), MAX_UPLOAD_SIZE_MB, "DATABRIDGE_MAX_UPLOAD_MB", 1, 500)
     log_max_bytes = _parse_int(os.environ.get("DATABRIDGE_LOG_MAX_BYTES"), 2 * 1024 * 1024, "DATABRIDGE_LOG_MAX_BYTES", 65536, 100 * 1024 * 1024)

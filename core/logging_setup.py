@@ -9,7 +9,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any
 
-from core.config import LOGS_DIR
+from core.config import get_logs_dir
 
 _SECRET_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(pbkdf2_sha256\$)[^\s'\"\\]+", re.IGNORECASE), r"\1[REDACTED]"),
@@ -59,7 +59,7 @@ def get_logger(name: str, log_dir: Path | None = None) -> logging.Logger:
         name: Module or logger name.
         log_dir: Optional override directory for log files.
     """
-    target_dir = Path(log_dir or os.environ.get("DATABRIDGE_LOGS_DIR") or LOGS_DIR)
+    target_dir = Path(log_dir) if log_dir is not None else get_logs_dir()
     target_dir.mkdir(parents=True, exist_ok=True)
 
     logger = logging.getLogger(name)
@@ -126,7 +126,7 @@ def read_recent_error_entries(
     limit: int = 50,
 ) -> list[dict[str, Any]]:
     """Read recent redacted entries from databridge_errors.log for authorized admins."""
-    target_dir = Path(log_dir or os.environ.get("DATABRIDGE_LOGS_DIR") or LOGS_DIR)
+    target_dir = Path(log_dir) if log_dir is not None else get_logs_dir()
     err_file = target_dir / "databridge_errors.log"
     if not err_file.exists():
         return []

@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from core.config import DB_PATH
+from core.config import get_db_path
 from core.exceptions import ConfigurationError
 from core.logging_setup import get_logger
 from core.security import hash_password, validate_password_strength
@@ -29,7 +29,7 @@ def rotate_user_password(username: str, new_password: str, db_path: Path | None 
     Never logs or returns plaintext passwords or hashes.
     """
     validate_password_strength(new_password, account_label=f"user '{username}'")
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     now = utc_now_iso()
 
     with transaction(target_db) as conn:
@@ -61,7 +61,7 @@ def rotate_user_password(username: str, new_password: str, db_path: Path | None 
 
 def rotate_from_env(db_path: Path | None = None, require_all: bool = False) -> list[str]:
     """Rotate passwords for existing seeded accounts using configured environment variables."""
-    target_db = db_path or DB_PATH
+    target_db = db_path or get_db_path()
     missing = [env_var for env_var in ACCOUNT_ENV_MAP.values() if not os.environ.get(env_var)]
     if require_all and missing:
         raise ConfigurationError(

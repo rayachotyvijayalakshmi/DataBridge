@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: databridge
+    runtime: python
+    plan: starter
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: python -m scripts.init_db && python -m scripts.serve --address 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    disk:
+      name: databridge-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.6
+      - key: DATABRIDGE_ENV
+        value: production
+      - key: DATABRIDGE_DB_PATH
+        value: /var/data/databridge.db
+      - key: DATABRIDGE_UPLOADS_DIR
+        value: /var/data/raw_uploads
+      - key: DATABRIDGE_LOGS_DIR
+        value: /var/data/logs
+      - key: DATABRIDGE_BACKUPS_DIR
+        value: /var/data/backups
+      - key: DATABRIDGE_LOG_LEVEL
+        value: INFO
+      - key: DATABRIDGE_ENABLE_DEMO_WORKSPACE
+        value: "false"
+      - key: DATABRIDGE_ENABLE_SCHEDULER
+        value: "false"
+      - key: DATABRIDGE_EXTERNAL_ALERTS_ENABLED
+        value: "false"
+      - key: DATABRIDGE_ADMIN_PASSWORD
+        sync: false
+      - key: DATABRIDGE_STEWARD_PASSWORD
+        sync: false
+      - key: DATABRIDGE_ANALYST_PASSWORD
+        sync: false
+      - key: DATABRIDGE_VIEWER_PASSWORD
+        sync: false

@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from core.config import (
-    DATA_DIR,
-    DB_PATH,
     DEFAULT_MANDATORY_METADATA_FIELDS,
     DEFAULT_SCORING_THRESHOLDS,
     DEFAULT_SCORING_WEIGHTS,
     SAMPLE_DATASETS_DIR,
     SCHEMA_PATH,
+    get_db_path,
+    get_storage_root,
 )
 from core.exceptions import AuthorizationError
 from core.security import has_permission
@@ -28,9 +29,29 @@ from services.migration_service import assess_migration_readiness
 from services.quality_service import run_quality_assessment
 from services.relationship_service import confirm_relationship, discover_and_stage_relationships
 
-DEMO_WORKSPACE_DIR: Path = DATA_DIR / "demo_workspace"
-DEMO_DB_PATH: Path = DEMO_WORKSPACE_DIR / "databridge_demo.db"
-DEMO_UPLOADS_DIR: Path = DEMO_WORKSPACE_DIR / "raw_uploads"
+def get_demo_workspace_dir() -> Path:
+    explicit = (os.environ.get("DATABRIDGE_DEMO_WORKSPACE_DIR") or "").strip()
+    if explicit:
+        return Path(explicit)
+    root = get_storage_root()
+    if root is not None:
+        return root / "demo_workspace"
+    return get_db_path().parent / "demo_workspace"
+
+
+def get_demo_db_path() -> Path:
+    explicit = (os.environ.get("DATABRIDGE_DEMO_DB_PATH") or "").strip()
+    return Path(explicit) if explicit else (get_demo_workspace_dir() / "databridge_demo.db")
+
+
+def get_demo_uploads_dir() -> Path:
+    explicit = (os.environ.get("DATABRIDGE_DEMO_UPLOADS_DIR") or "").strip()
+    return Path(explicit) if explicit else (get_demo_workspace_dir() / "raw_uploads")
+
+
+DEMO_WORKSPACE_DIR: Path = get_demo_workspace_dir()
+DEMO_DB_PATH: Path = get_demo_db_path()
+DEMO_UPLOADS_DIR: Path = get_demo_uploads_dir()
 
 DEMO_DATASET_SPECS: tuple[tuple[str, str, str | None, bool], ...] = (
     ("suppliers.csv", "Suppliers", None, False),
@@ -51,26 +72,27 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def get_demo_workspace_status(demo_db_path: Path = DEMO_DB_PATH) -> dict[str, Any]:
+def get_demo_workspace_status(demo_db_path: Path | None = None) -> dict[str, Any]:
     """Return whether the isolated SnackSphere demo database is initialized and populated."""
-    if not demo_db_path.exists():
-        return {"exists": False, "dataset_count": 0, "db_path": str(demo_db_path)}
-    conn = get_connection(demo_db_path)
+    target_demo_db = demo_db_path or get_demo_db_path()
+    if not target_demo_db.exists():
+        return {"exists": False, "dataset_count": 0, "db_path": str(target_demo_db)}
+    conn = get_connection(target_demo_db)
     try:
         cnt = int(conn.execute("SELECT COUNT(*) FROM datasets WHERE is_current = 1").fetchone()[0])
     except Exception:
         cnt = 0
     finally:
         conn.close()
-    return {"exists": True, "dataset_count": cnt, "db_path": str(demo_db_path)}
+    return {"exists": True, "dataset_count": cnt, "db_path": str(target_demo_db)}
 
 
 def initialize_demo_workspace(
     *,
     actor_user_id: int,
-    source_db_path: Path = DB_PATH,
-    demo_db_path: Path = DEMO_DB_PATH,
-    demo_uploads_dir: Path = DEMO_UPLOADS_DIR,
+    source_db_path: Path | None = None,
+    demo_db_path: Path | None = None,
+    demo_uploads_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Explicitly build an isolated SnackSphere Foods demo workspace without touching production data.
 
@@ -78,7 +100,11 @@ def initialize_demo_workspace(
     into the isolated demo DB so the signed-in user works seamlessly in the demo workspace without
     any hardcoded credentials or env-var dependency.
     """
-    src_conn = get_connection(source_db_path)
+    target_source_db = source_db_path or get_db_path()
+    target_demo_db = demo_db_path or get_demo_db_path()
+    target_demo_uploads = demo_uploads_dir or get_demo_uploads_dir()
+
+    src_conn = get_connection(target_source_db)
     try:
         actor = src_conn.execute("SELECT * FROM users WHERE user_id = ?", (actor_user_id,)).fetchone()
         if actor is None or int(actor["is_active"]) != 1:
@@ -90,19 +116,19 @@ def initialize_demo_workspace(
     finally:
         src_conn.close()
 
-    if demo_db_path.exists():
-        demo_db_path.unlink()
-    if demo_uploads_dir.exists():
-        shutil.rmtree(demo_uploads_dir, ignore_errors=True)
+    if target_demo_db.exists():
+        target_demo_db.unlink()
+    if target_demo_uploads.exists():
+        shutil.rmtree(target_demo_uploads, ignore_errors=True)
 
-    demo_db_path.parent.mkdir(parents=True, exist_ok=True)
-    demo_uploads_dir.mkdir(parents=True, exist_ok=True)
+    target_demo_db.parent.mkdir(parents=True, exist_ok=True)
+    target_demo_uploads.mkdir(parents=True, exist_ok=True)
 
     import json
 
     schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
     now = _utc_now_iso()
-    with transaction(demo_db_path) as conn:
+    with transaction(target_demo_db) as conn:
         conn.executescript(schema_sql)
         apply_migrations(conn)
         conn.execute("PRAGMA foreign_keys = ON;")
@@ -163,21 +189,21 @@ def initialize_demo_workspace(
             confirm_new_version=is_v2,
             is_demo_data=True,
             uploaded_by=int(actor["user_id"]),
-            db_path=demo_db_path,
-            uploads_dir=demo_uploads_dir,
+            db_path=target_demo_db,
+            uploads_dir=target_demo_uploads,
         )
         ingested_ids[fname] = res.dataset_id
-        classify_and_save_dataset(res.dataset_id, actor_user_id=int(actor["user_id"]), db_path=demo_db_path)
+        classify_and_save_dataset(res.dataset_id, actor_user_id=int(actor["user_id"]), db_path=target_demo_db)
 
     # Discover candidate relationships; confirm subset cleanly for realistic Steward demo workflow
-    candidates = discover_and_stage_relationships(actor_user_id=int(actor["user_id"]), db_path=demo_db_path)
+    candidates = discover_and_stage_relationships(actor_user_id=int(actor["user_id"]), db_path=target_demo_db)
     steward_id = int(steward_row["user_id"])
     for rel in candidates[:-2]:
         confirm_relationship(
             int(rel["relationship_id"]),
             reviewer_id=steward_id,
             reason="[DEMO DATA] Confirmed SnackSphere enterprise key link",
-            db_path=demo_db_path,
+            db_path=target_demo_db,
         )
 
     # Govern Suppliers v2 metadata as a healthy showcase example while leaving others realistic
@@ -199,17 +225,17 @@ def initialize_demo_workspace(
             "dataset_status": "Active",
         },
         submit_for_review=True,
-        db_path=demo_db_path,
+        db_path=target_demo_db,
     )
-    approve_metadata(sup_v2_id, reviewer_id=steward_id, db_path=demo_db_path)
-    confirm_classification(sup_v2_id, reviewer_id=steward_id, db_path=demo_db_path)
+    approve_metadata(sup_v2_id, reviewer_id=steward_id, db_path=target_demo_db)
+    confirm_classification(sup_v2_id, reviewer_id=steward_id, db_path=target_demo_db)
 
     for did in ingested_ids.values():
-        run_quality_assessment(did, actor_user_id=int(actor["user_id"]), db_path=demo_db_path)
-        assess_migration_readiness(did, actor_user_id=int(actor["user_id"]), db_path=demo_db_path)
+        run_quality_assessment(did, actor_user_id=int(actor["user_id"]), db_path=target_demo_db)
+        assess_migration_readiness(did, actor_user_id=int(actor["user_id"]), db_path=target_demo_db)
 
     return {
-        "demo_db_path": str(demo_db_path),
+        "demo_db_path": str(target_demo_db),
         "datasets_loaded": len(ingested_ids),
         "relationships_discovered": len(candidates),
     }

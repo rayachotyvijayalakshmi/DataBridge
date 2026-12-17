@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from core.config import DB_PATH
+from core.config import get_db_path
 from core.exceptions import AuthorizationError, NotFoundError, ValidationError
 from core.logging_setup import get_logger
 from core.security import has_permission
@@ -75,7 +75,7 @@ def _decode_mapping_row(row: dict[str, Any] | None) -> dict[str, Any] | None:
 def ensure_preset_target_schemas(
     *,
     actor_user_id: int | None = None,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Seed built-in ERP target schema presets idempotently if absent."""
     now = _utc_now_iso()
@@ -110,7 +110,7 @@ def create_target_schema(
     fields: list[dict[str, Any]],
     description: str = "",
     version_number: int = 1,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Create and persist a new target ERP/MDM schema definition."""
     clean_name = str(schema_name or "").strip()
@@ -152,13 +152,13 @@ def create_target_schema(
     return _decode_schema_row(created)  # type: ignore[return-value]
 
 
-def list_target_schemas(*, db_path: Path = DB_PATH) -> list[dict[str, Any]]:
+def list_target_schemas(*, db_path: Path | None = None) -> list[dict[str, Any]]:
     with get_connection(db_path) as conn:
         rows = repo.list_migration_target_schemas(conn)
     return [_decode_schema_row(r) for r in rows if r is not None]  # type: ignore[misc]
 
 
-def get_target_schema(target_schema_id: int, *, db_path: Path = DB_PATH) -> dict[str, Any]:
+def get_target_schema(target_schema_id: int, *, db_path: Path | None = None) -> dict[str, Any]:
     with get_connection(db_path) as conn:
         row = repo.get_migration_target_schema(conn, target_schema_id)
     if row is None:
@@ -170,7 +170,7 @@ def suggest_mapping_draft(
     *,
     dataset_id: int,
     target_schema_id: int,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Generate a draft, unapproved mapping suggestion plus evaluation preview."""
     with get_connection(db_path) as conn:
@@ -204,7 +204,7 @@ def save_mapping(
     composite_key_columns: list[str] | None = None,
     mapping_id: int | None = None,
     mapping_code: str | None = None,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Save or version a source-to-target mapping.
 
@@ -309,7 +309,7 @@ def submit_mapping_for_review(
     *,
     user_id: int,
     mapping_id: int,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     now = _utc_now_iso()
     with transaction(db_path) as conn:
@@ -347,7 +347,7 @@ def approve_mapping(
     *,
     user_id: int,
     mapping_id: int,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Approve a mapping (Admin or Data Steward only)."""
     now = _utc_now_iso()
@@ -388,7 +388,7 @@ def reject_mapping(
     user_id: int,
     mapping_id: int,
     rejection_reason: str,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Reject a mapping with a mandatory reason (Admin or Data Steward only)."""
     reason = str(rejection_reason or "").strip()
@@ -429,7 +429,7 @@ def list_mappings(
     *,
     source_dataset_id: int | None = None,
     current_only: bool = False,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     with get_connection(db_path) as conn:
         rows = repo.list_migration_mappings(
@@ -443,7 +443,7 @@ def list_mappings(
 def get_mapping_with_evaluation(
     mapping_id: int,
     *,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     with get_connection(db_path) as conn:
         m = repo.get_migration_mapping(conn, mapping_id)
@@ -478,7 +478,7 @@ def save_transformation_config(
     mapping_id: int,
     config_name: str,
     rules: list[dict[str, Any]],
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Validate and store a new versioned transformation configuration for a mapping."""
     clean_name = str(config_name or "").strip() or "Transformation Config"
@@ -520,7 +520,7 @@ def save_transformation_config(
     return {**saved, "rules": validated_rules}
 
 
-def list_transformation_configs(mapping_id: int, *, db_path: Path = DB_PATH) -> list[dict[str, Any]]:
+def list_transformation_configs(mapping_id: int, *, db_path: Path | None = None) -> list[dict[str, Any]]:
     with get_connection(db_path) as conn:
         rows = repo.list_migration_transform_configs(conn, mapping_id)
     return [{**r, "rules": json.loads(r.get("rules_json") or "[]")} for r in rows]
@@ -532,7 +532,7 @@ def preview_transformations(
     rules: list[dict[str, Any]],
     mapping_id: int | None = None,
     preview_limit: int = 20,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Generate a before/after preview on a copy of dataset records without saving."""
     try:
@@ -573,7 +573,7 @@ def run_dry_run_simulation(
     mapping_id: int,
     transform_config_id: int | None = None,
     numeric_control_columns: list[str] | None = None,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Execute and persist a reproducible migration dry-run simulation."""
     now = _utc_now_iso()
@@ -705,7 +705,7 @@ def list_simulations(
     source_dataset_id: int | None = None,
     mapping_id: int | None = None,
     limit: int = 50,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     with get_connection(db_path) as conn:
         return repo.list_migration_simulations(
@@ -716,7 +716,7 @@ def list_simulations(
         )
 
 
-def get_simulation_details(simulation_id: int, *, db_path: Path = DB_PATH) -> dict[str, Any]:
+def get_simulation_details(simulation_id: int, *, db_path: Path | None = None) -> dict[str, Any]:
     with get_connection(db_path) as conn:
         row = repo.get_migration_simulation(conn, simulation_id)
         if row is None:
@@ -740,7 +740,7 @@ def list_exceptions(
     review_status: str | None = None,
     record_outcome: str | None = None,
     limit: int = 500,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     with get_connection(db_path) as conn:
         return repo.list_migration_exceptions(
@@ -759,7 +759,7 @@ def update_exception_review(
     exception_id: int,
     review_status: str,
     reviewer_notes: str = "",
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Update review status & notes on a migration exception.
 
@@ -814,7 +814,7 @@ def update_exception_review(
     return updated
 
 
-def get_exception_history(exception_id: int, *, db_path: Path = DB_PATH) -> list[dict[str, Any]]:
+def get_exception_history(exception_id: int, *, db_path: Path | None = None) -> list[dict[str, Any]]:
     with get_connection(db_path) as conn:
         return repo.list_migration_exception_history(conn, exception_id)
 
@@ -824,7 +824,7 @@ def create_migration_batch(
     user_id: int,
     simulation_id: int,
     batch_name: str,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Register a migration batch from a completed dry-run simulation."""
     clean_name = str(batch_name or "").strip()
@@ -883,7 +883,7 @@ def submit_batch_for_review(
     user_id: int,
     batch_id: int,
     notes: str = "",
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     now = _utc_now_iso()
     with transaction(db_path) as conn:
@@ -932,7 +932,7 @@ def approve_batch_for_export(
     user_id: int,
     batch_id: int,
     decision_notes: str = "",
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Approve a batch for export package generation (Admin or Data Steward only)."""
     now = _utc_now_iso()
@@ -994,7 +994,7 @@ def fail_migration_batch(
     user_id: int,
     batch_id: int,
     reason: str,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     clean_reason = str(reason or "").strip()
     if not clean_reason:
@@ -1038,12 +1038,12 @@ def fail_migration_batch(
     return updated
 
 
-def list_batches(*, execution_status: str | None = None, db_path: Path = DB_PATH) -> list[dict[str, Any]]:
+def list_batches(*, execution_status: str | None = None, db_path: Path | None = None) -> list[dict[str, Any]]:
     with get_connection(db_path) as conn:
         return repo.list_migration_batches(conn, execution_status=execution_status)
 
 
-def get_batch_details(batch_id: int, *, db_path: Path = DB_PATH) -> dict[str, Any]:
+def get_batch_details(batch_id: int, *, db_path: Path | None = None) -> dict[str, Any]:
     with get_connection(db_path) as conn:
         batch = repo.get_migration_batch(conn, batch_id)
         if batch is None:

@@ -60,7 +60,8 @@ def install_healthcheck_middleware() -> None:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Start DataBridge server with HTTP health endpoint.")
     parser.add_argument("--address", default=os.environ.get("DATABRIDGE_SERVER_ADDRESS", "0.0.0.0"))
-    parser.add_argument("--port", type=int, default=int(os.environ.get("DATABRIDGE_SERVER_PORT", "8501")))
+    default_port = int(os.environ.get("PORT") or os.environ.get("DATABRIDGE_SERVER_PORT") or "8501")
+    parser.add_argument("--port", type=int, default=default_port)
     args = parser.parse_args(argv)
 
     install_healthcheck_middleware()

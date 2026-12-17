@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from core.config import DATA_DIR, DB_PATH
+from core.config import get_db_path
 from core.exceptions import AuthorizationError, DatabaseError, NotFoundError, ValidationError
 from core.logging_setup import get_logger
 from core.security import has_permission
@@ -110,8 +110,8 @@ def create_database_backup(
         raise ValidationError(f"Invalid backup trigger_type '{trigger_type}'.")
 
     cfg = load_runtime_settings(strict_production=False)
-    target_db = db_path or cfg.db_path
-    target_dir = backups_dir or (DATA_DIR / "backups" if db_path is not None and backups_dir is None else cfg.backups_dir)
+    target_db = db_path or get_db_path()
+    target_dir = backups_dir or cfg.backups_dir
     target_dir.mkdir(parents=True, exist_ok=True)
     now = _utc_now_iso()
 
@@ -213,8 +213,8 @@ def restore_database_backup(
 ) -> dict[str, Any]:
     """Restore active SQLite database safely after explicit confirmation and pre-restore snapshot."""
     cfg = load_runtime_settings(strict_production=False)
-    target_db = db_path or cfg.db_path
-    target_dir = backups_dir or (DATA_DIR / "backups" if db_path is not None and backups_dir is None else cfg.backups_dir)
+    target_db = db_path or get_db_path()
+    target_dir = backups_dir or cfg.backups_dir
 
     conn = get_connection(target_db)
     try:
@@ -333,7 +333,7 @@ def restore_database_backup(
 def list_backups(*, db_path: Path | None = None, limit: int = 50) -> list[dict[str, Any]]:
     """Return recorded backup history annotated with live file existence on disk."""
     cfg = load_runtime_settings(strict_production=False)
-    target_db = db_path or cfg.db_path
+    target_db = db_path or get_db_path()
     conn = get_connection(target_db)
     try:
         apply_migrations(conn)

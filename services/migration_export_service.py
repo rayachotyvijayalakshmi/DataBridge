@@ -17,7 +17,7 @@ from typing import Any
 
 import pandas as pd
 
-from core.config import DB_PATH
+from core.config import get_db_path
 from core.exceptions import AuthorizationError, NotFoundError, ValidationError
 from core.security import has_permission, sanitize_filename
 from db import repositories as repo
@@ -42,7 +42,7 @@ def generate_migration_export_package(
     batch_id: int,
     export_format: str,
     include_warnings_in_valid_bundle: bool = True,
-    db_path: Path = DB_PATH,
+    db_path: Path | None = None,
 ) -> dict[str, Any]:
     """Generate a traceable migration export package for an approved batch.
 

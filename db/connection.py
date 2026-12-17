@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from core.config import DB_PATH
+from core.config import get_db_path
 
 
 def get_connection(db_path: Path | None = None) -> sqlite3.Connection:
@@ -19,7 +19,7 @@ def get_connection(db_path: Path | None = None) -> sqlite3.Connection:
     Returns:
         Configured sqlite3.Connection with Row factory.
     """
-    target = db_path or DB_PATH
+    target = db_path or get_db_path()
     target.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(target), timeout=15.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
